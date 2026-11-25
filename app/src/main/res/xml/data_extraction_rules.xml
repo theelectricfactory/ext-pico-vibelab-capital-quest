@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup and device-transfer rules (API 31+). Nothing is included or excluded explicitly.
+     See https://developer.android.com/about/versions/12/backup-restore#xml-changes -->
+<data-extraction-rules>
+    <cloud-backup />
+</data-extraction-rules>

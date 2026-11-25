@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Leave: an arrow stepping out through an open doorway. Stroked in white and tinted where it is
+     drawn (FloatingIconButton in PanelStyle.kt). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M10,4 H6 a2,2 0,0 0,-2,2 V18 a2,2 0,0 0,2,2 H10 M11,12 H20 M16,8 L20,12 L16,16"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

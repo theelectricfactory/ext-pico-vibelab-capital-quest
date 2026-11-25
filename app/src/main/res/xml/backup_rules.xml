@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup rules (devices older than API 31). Nothing is included or excluded explicitly.
+     See https://developer.android.com/guide/topics/data/autobackup -->
+<full-backup-content />

@@ -1,0 +1,416 @@
+#usda 1.0
+(
+    customLayerData = {
+        string Copyright = "Copyright 2022 - 2024 PICO. All rights reserved."
+        string RuntimeVersion = "Runtime V6.1.0.0.rls.25"
+        string Version = "Spatial Editor V6.1.7"
+    }
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "Root"
+{
+    def "Globe" (
+        prepend references = @../Globe.usd@
+    )
+    {
+        reorder nameChildren = ["Globe", "_materials", "Borders", "clouds", "CityMarker", "TapMarker", "GazeMarker"]
+        quatf xformOp:orient = (0.7071068, -0.7071067, 0, 0)
+        float3 xformOp:scale = (0.7, 0.7, 0.7)
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def "Borders" (
+            prepend references = @../Globe.usd@
+        )
+        {
+            token visibility = "inherited"
+            quatf xformOp:orient = (1, 0, 0, 0) (
+                customData = {
+                    float3 euler = (0, 0, 0)
+                }
+            )
+            float3 xformOp:scale = (1.001, 1.001, 1.001)
+            float3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            over "_materials"
+            {
+                over "Globe_mat" (
+                    customData = {
+                        string blendingMode = "ADD"
+                        string cullingMode = "NONE"
+                        bool depthTest = 1
+                        bool depthWrite = 0
+                    }
+                )
+                {
+                    over "Principled_BSDF"
+                    {
+                        color3f inputs:diffuseColor = (1.0000013, 1, 0.99999857) (
+                            colorSpace = "lin_srgb"
+                        )
+                        color3f inputs:diffuseColor.connect = </Root/Globe/Borders/_materials/Globe_mat/Image_Texture.outputs:rgb>
+                        float inputs:diffuseOpacity = 1
+                        color3f inputs:emissiveColor = (688.11273, 688.11176, 688.11096) (
+                            colorSpace = "lin_srgb"
+                        )
+                        color3f inputs:emissiveColor.connect = None
+                        float inputs:emissiveIntensity = 1
+                        float inputs:ior = 1
+                        float inputs:ior.connect = None
+                        float inputs:metallic = 0
+                        float inputs:metallic.connect = None
+                        normal3f inputs:normal.connect = None
+                        float inputs:normalScale = 0
+                        float inputs:opacity = 0.35
+                        float inputs:opacity.connect = None
+                        float inputs:roughness = 1
+                        float inputs:roughness.connect = None
+                    }
+
+                    over "Image_Texture"
+                    {
+                        float4 inputs:fallback = (0.5, 0.5, 0.5, 1)
+                        asset inputs:file = @../textures/borders_rgba.png@
+                        custom float spatial:AnisotropyLevel = 1
+                        custom int spatial:Col = 1
+                        custom float spatial:CompressionQuality = 60
+                        custom token spatial:CubeMapMode = "Auto"
+                        custom bool spatial:GenerateMipmap = 1
+                        custom token spatial:MaxSize = "MaxSize_8192"
+                        custom token spatial:MipmapFilter = "Mitchell"
+                        custom token spatial:MipmapMode = "Default"
+                        custom token spatial:ResizeFilter = "Mitchell"
+                        custom int spatial:Row = 1
+                        custom token spatial:SourceColorSpace = "srgb_texture"
+                        custom token spatial:TargetColorSpace = "srgb_displayp3"
+                        custom token spatial:TextureFilterMode = "LINEAR_MIPMAP_NEAREST"
+                        custom token spatial:TextureFormat = "RGBA_ASTC_6x6"
+                        custom token spatial:TextureShape = "Texture2D"
+                        custom token spatial:TextureType = "Default"
+                        custom bool spatial:YFlip = 0
+                    }
+                }
+            }
+        }
+
+        def "clouds" (
+            prepend references = @../Globe.usd@
+        )
+        {
+            token visibility = "inherited"
+            quatf xformOp:orient = (0.99999994, 0.00034526698, 0, 0) (
+                customData = {
+                    float3 euler = (0.000001454, 0, 0)
+                }
+            )
+            float3 xformOp:scale = (1.03, 1.03, 1.03)
+            float3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            over "_materials"
+            {
+                over "Globe_mat" (
+                    customData = {
+                        string blendingMode = "ADD"
+                        string cullingMode = "NONE"
+                        bool depthWrite = 0
+                    }
+                )
+                {
+                    over "Principled_BSDF"
+                    {
+                        float inputs:clearcoatRoughness = 0.03
+                        float inputs:clearcoatRoughness.connect = None
+                        color3f inputs:diffuseColor = (1.0000021, 1, 0.99999774) (
+                            colorSpace = "lin_srgb"
+                        )
+                        color3f inputs:diffuseColor.connect = </Root/Globe/clouds/_materials/Globe_mat/Image_Texture.outputs:rgb>
+                        float inputs:diffuseOpacity = 1
+                        color3f inputs:emissiveColor = (2.7092173, 2.7092133, 2.7092118) (
+                            colorSpace = "lin_srgb"
+                        )
+                        color3f inputs:emissiveColor.connect = </Root/Globe/clouds/_materials/Globe_mat/emissiveColor.outputs:rgb>
+                        float inputs:emissiveIntensity = 0.20861037
+                        float inputs:ior = 1.2727273
+                        float inputs:ior.connect = None
+                        float inputs:metallic = 0
+                        float inputs:metallic.connect = None
+                        normal3f inputs:normal.connect = None
+                        float inputs:normalScale = 0
+                        float inputs:occlusion = 1
+                        float inputs:occlusion.connect = None
+                        float inputs:opacity = 0.5
+                        float inputs:opacity.connect = None
+                        float inputs:roughness = 1
+                        float inputs:roughness.connect = None
+                    }
+
+                    over "Image_Texture"
+                    {
+                        float4 inputs:fallback = (0.5, 0.5, 0.5, 1)
+                        asset inputs:file = @../textures/8k_earth_clouds.jpg@
+                        custom float spatial:AnisotropyLevel = 1
+                        custom int spatial:Col = 1
+                        custom float spatial:CompressionQuality = 0
+                        custom token spatial:CubeMapMode = "Auto"
+                        custom bool spatial:GenerateMipmap = 1
+                        custom token spatial:MaxSize = "MaxSize_2048"
+                        custom token spatial:MipmapFilter = "Mitchell"
+                        custom token spatial:MipmapMode = "Default"
+                        custom token spatial:ResizeFilter = "Mitchell"
+                        custom int spatial:Row = 1
+                        custom token spatial:SourceColorSpace = "srgb_texture"
+                        custom token spatial:TargetColorSpace = "srgb_displayp3"
+                        custom token spatial:TextureFilterMode = "LINEAR_MIPMAP_NEAREST"
+                        custom token spatial:TextureFormat = "RGBA8"
+                        custom token spatial:TextureShape = "Texture2D"
+                        custom token spatial:TextureType = "Default"
+                        custom bool spatial:YFlip = 0
+                    }
+
+                    def Shader "emissiveColor"
+                    {
+                        uniform token info:id = "UsdUVTexture"
+                        asset inputs:file = @../textures/8k_earth_clouds.jpg@
+                        token inputs:sourceColorSpace = "sRGB"
+                        token inputs:wrapS = "repeat"
+                        token inputs:wrapT = "repeat"
+                        float3 outputs:rgb
+                        custom float spatial:AnisotropyLevel = 1
+                        custom int spatial:Col = 1
+                        custom float spatial:CompressionQuality = 0
+                        custom token spatial:CubeMapMode = "Auto"
+                        custom bool spatial:GenerateMipmap = 1
+                        custom token spatial:MaxSize = "MaxSize_2048"
+                        custom token spatial:MipmapFilter = "Mitchell"
+                        custom token spatial:MipmapMode = "Default"
+                        custom token spatial:ResizeFilter = "Mitchell"
+                        custom int spatial:Row = 1
+                        custom token spatial:SourceColorSpace = "srgb_texture"
+                        custom token spatial:TargetColorSpace = "srgb_displayp3"
+                        custom token spatial:TextureFilterMode = "LINEAR_MIPMAP_NEAREST"
+                        custom token spatial:TextureFormat = "RGBA8"
+                        custom token spatial:TextureShape = "Texture2D"
+                        custom token spatial:TextureType = "Default"
+                        custom bool spatial:YFlip = 0
+                    }
+                }
+            }
+        }
+
+        def "CityMarker" (
+            prepend references = @../CityMarker.usdz@
+        )
+        {
+            float3[] extent = [(-0.04064181, 0.5164032, -0.04064181), (0.04064181, 0.5170338, 0.04064181)]
+            quatf xformOp:orient = (1, 0, 0, 0) (
+                customData = {
+                    float3 euler = (0, 0, 0)
+                }
+            )
+            float3 xformOp:scale = (1, 1, 1)
+            float3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            over "Materials"
+            {
+                over "CityMarker_mat" (
+                    customData = {
+                        string materialType = "UNLIT"
+                    }
+                )
+                {
+                }
+            }
+        }
+
+        def "TapMarker" (
+            prepend references = @../TapMarker.usdz@
+        )
+        {
+            float3[] extent = [(-0.04064181, 0.5164032, -0.04064181), (0.04064181, 0.5170338, 0.04064181)]
+            token visibility = "inherited"
+            quatf xformOp:orient = (0.7071068, 0.7071067, 0, 0) (
+                customData = {
+                    float3 euler = (0, 0, 0)
+                }
+            )
+            float3 xformOp:scale = (1, 1, 1)
+            float3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            over "Materials"
+            {
+                over "TapMarker_mat" (
+                    customData = {
+                        string blendingMode = "OPAQUE"
+                        string materialType = "UNLIT"
+                    }
+                )
+                {
+                    over "PreviewSurface"
+                    {
+                        color3f inputs:diffuseColor = (0.72304374, 0.09759032, 0.09758695) (
+                            colorSpace = "lin_srgb"
+                        )
+                        color3f inputs:diffuseColor.connect = None
+                        float inputs:diffuseOpacity = 1
+                        float inputs:opacity.connect = None
+                    }
+                }
+            }
+        }
+
+        def "GazeMarker" (
+            prepend references = @../CityMarker.usdz@
+        )
+        {
+            float3[] extent = [(-0.04064181, 0.5164032, -0.04064181), (0.04064181, 0.5170338, 0.04064181)]
+            quatf xformOp:orient = (0.99999994, 0.000345267, 0, 0) (
+                customData = {
+                    float3 euler = (0, 0, 0)
+                }
+            )
+            float3 xformOp:scale = (1, 0.99999994, 0.99999994)
+            float3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            over "Materials"
+            {
+                over "CityMarker_mat" (
+                    customData = {
+                        string materialType = "UNLIT"
+                    }
+                )
+                {
+                    over "PreviewSurface"
+                    {
+                        color3f inputs:diffuseColor = (1.0000004, 1, 0.99999946) (
+                            colorSpace = "lin_srgb"
+                        )
+                        color3f inputs:diffuseColor.connect = None
+                        float inputs:diffuseOpacity = 1
+                    }
+                }
+            }
+        }
+
+        over "_materials"
+        {
+            over "Globe_mat"
+            {
+                over "Principled_BSDF"
+                {
+                    float inputs:clearcoatRoughness = 0.01
+                    float inputs:clearcoatRoughness.connect = None
+                    color3f inputs:emissiveColor = (0.07447205, 0.074471995, 0.07447189) (
+                        colorSpace = "lin_srgb"
+                    )
+                    color3f inputs:emissiveColor.connect = </Root/Globe/_materials/Globe_mat/emissiveColor.outputs:rgb>
+                    float inputs:emissiveIntensity = -0.47706118
+                    float inputs:ior = 1.5
+                    float inputs:ior.connect = None
+                    float inputs:metallic = 0
+                    float inputs:metallic.connect = None
+                    normal3f inputs:normal.connect = </Root/Globe/_materials/Globe_mat/Image_Texture_001.outputs:rgb>
+                    float inputs:normalScale = 1
+                    float inputs:roughness = 1
+                    float inputs:roughness.connect = </Root/Globe/_materials/Globe_mat/Image_Texture_002.outputs:r>
+                }
+
+                over "Image_Texture_001"
+                {
+                    float4 inputs:fallback = (0.5, 0.5, 0.5, 1)
+                    asset inputs:file = @../textures/earth_normal.png@
+                    custom float spatial:AnisotropyLevel = 1
+                    custom int spatial:Col = 1
+                    custom float spatial:CompressionQuality = 0
+                    custom token spatial:CubeMapMode = "Auto"
+                    custom bool spatial:GenerateMipmap = 1
+                    custom token spatial:MaxSize = "MaxSize_8192"
+                    custom token spatial:MipmapFilter = "Mitchell"
+                    custom token spatial:MipmapMode = "Default"
+                    custom token spatial:ResizeFilter = "Mitchell"
+                    custom int spatial:Row = 1
+                    custom token spatial:SourceColorSpace = "raw"
+                    custom token spatial:TargetColorSpace = "raw"
+                    custom token spatial:TextureFilterMode = "LINEAR_MIPMAP_NEAREST"
+                    custom token spatial:TextureFormat = "RGBA8"
+                    custom token spatial:TextureShape = "Texture2D"
+                    custom token spatial:TextureType = "Normal"
+                    custom bool spatial:YFlip = 0
+                }
+
+                over "Image_Texture_002"
+                {
+                    float4 inputs:fallback = (0.5, 0.5, 0.5, 1)
+                    asset inputs:file = @../textures/earth_roughness.png@
+                    custom float spatial:AnisotropyLevel = 1
+                    custom int spatial:Col = 1
+                    custom float spatial:CompressionQuality = 0
+                    custom token spatial:CubeMapMode = "Auto"
+                    custom bool spatial:GenerateMipmap = 1
+                    custom token spatial:MaxSize = "MaxSize_4096"
+                    custom token spatial:MipmapFilter = "Mitchell"
+                    custom token spatial:MipmapMode = "Default"
+                    custom token spatial:ResizeFilter = "Mitchell"
+                    custom int spatial:Row = 1
+                    custom token spatial:SourceColorSpace = "raw"
+                    custom token spatial:TargetColorSpace = "raw"
+                    custom token spatial:TextureFilterMode = "LINEAR_MIPMAP_NEAREST"
+                    custom token spatial:TextureFormat = "RGBA8"
+                    custom token spatial:TextureShape = "Texture2D"
+                    custom token spatial:TextureType = "Default"
+                    custom bool spatial:YFlip = 0
+                }
+
+                def Shader "emissiveColor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @../textures/8k_earth_daymap.jpg@
+                    token inputs:sourceColorSpace = "sRGB"
+                    token inputs:wrapS = "repeat"
+                    token inputs:wrapT = "repeat"
+                    float3 outputs:rgb
+                    custom float spatial:AnisotropyLevel = 1
+                    custom int spatial:Col = 1
+                    custom float spatial:CompressionQuality = 0
+                    custom token spatial:CubeMapMode = "Auto"
+                    custom bool spatial:GenerateMipmap = 1
+                    custom token spatial:MaxSize = "MaxSize_8192"
+                    custom token spatial:MipmapFilter = "Mitchell"
+                    custom token spatial:MipmapMode = "Default"
+                    custom token spatial:ResizeFilter = "Mitchell"
+                    custom int spatial:Row = 1
+                    custom token spatial:SourceColorSpace = "srgb_texture"
+                    custom token spatial:TargetColorSpace = "srgb_displayp3"
+                    custom token spatial:TextureFilterMode = "LINEAR_MIPMAP_NEAREST"
+                    custom token spatial:TextureFormat = "RGBA8"
+                    custom token spatial:TextureShape = "Texture2D"
+                    custom token spatial:TextureType = "Default"
+                    custom bool spatial:YFlip = 0
+                }
+            }
+        }
+    }
+
+    def "pin" (
+        prepend references = @../pin.usdz@
+    )
+    {
+        token visibility = "invisible"
+        quatf xformOp:orient = (1, 0, 0, 0) (
+            customData = {
+                float3 euler = (0, 0, 0)
+            }
+        )
+        float3 xformOp:scale = (1, 1, 1)
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+}
+

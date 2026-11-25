@@ -1,0 +1,38 @@
+# Gradle
+.gradle/
+build/
+.kotlin/
+
+# Local configuration (SDK paths)
+local.properties
+
+# Logs
+*.log
+
+# Android Studio / IntelliJ
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+output-metadata.json
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Build outputs
+*.apk
+*.aab
+
+# Keystores
+*.jks
+*.keystore
+
+# Google Services (e.g. APIs or Firebase)
+google-services.json
+
+# Android profiling
+*.hprof
+
+# macOS
+.DS_Store

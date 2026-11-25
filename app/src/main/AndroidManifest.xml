@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Eye tracking: without a controller, the white aim ring on the globe follows where the player
+         is looking. A runtime permission, asked when the experience opens (HomeStage); only works
+         in full space. -->
+    <uses-permission android:name="com.picovr.permission.EYE_TRACKING" />
+
+    <application
+        android:name=".platform.SpatialApplication"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_spatial_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:roundIcon="@mipmap/ic_spatial_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SpatialApp"
+        tools:targetApi="31">
+
+        <activity
+            android:name=".platform.LaunchActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SpatialApp">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Default Stage: the app opens straight into full space. There is no WindowContainer,
+                 so the system's shared space never shows this app; leaving the app is the only way
+                 back to it. The Stage's content is declared by `DefaultStage {}` in Main.kt. -->
+
+            <!-- The unique name/id of the Stage -->
+            <meta-data
+                android:name="pico.spatial.stage.id"
+                android:value="CapitalQuestStage" />
+
+            <!-- Style of the Stage, fixed for as long as it is open
+                "0": StageStyle.Automatic, decided by the system
+                "1": StageStyle.Mixed, virtual content over the room's video see-through, lit by the
+                     real room. No skybox or image-based lighting needed.
+                "2": StageStyle.Progressive, the user dials immersion between the room and the scene
+                "3": StageStyle.Full, virtual only — renders pure black unless the scene authors a
+                     skybox and image-based lighting, which MyScene does not
+             -->
+            <meta-data
+                android:name="pico.spatial.stage.style"
+                android:value="1" />
+
+        </activity>
+    </application>
+
+</manifest>

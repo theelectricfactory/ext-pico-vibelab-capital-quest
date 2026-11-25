@@ -1,0 +1,10 @@
+.DS_Store
+
+# Project cache data
+.CacheData
+
+# Project library
+.Library
+
+# Per-user Editor settings
+UserSettings/
