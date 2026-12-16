@@ -33,10 +33,13 @@ internal class GlobeZoom(private val globe: Entity, private val authoredRadius: 
         globe.components[TransformComponent::class.java]?.scaleVector ?: Vector3(1f)
     private val followers = mutableListOf<Follower>()
 
-
     /** Current size relative to the authored one, within [MIN_GLOBE_ZOOM]..[MAX_GLOBE_ZOOM]. */
     var zoom = 1f
         private set
+
+    /** The globe's radius as it is now, in the play area's meters. */
+    val radius: Float
+        get() = authoredRadius * zoom
 
     /**
      * Keeps [panel], laid out at [base] for the authored globe, clear of the surface: for every
@@ -46,6 +49,11 @@ internal class GlobeZoom(private val globe: Entity, private val authoredRadius: 
     fun follow(panel: Entity, base: Vector3, direction: Vector3) {
         followers += Follower(panel, base, direction)
         place(followers.last())
+    }
+
+    /** Stops moving [panel] with the zoom: it is placed somewhere else now (the title, back on the intro). */
+    fun unfollow(panel: Entity) {
+        followers.removeAll { it.panel === panel }
     }
 
     /** Applies one step of a pinch: [factor] is the gesture's change since the last step. */

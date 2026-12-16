@@ -5,11 +5,12 @@ import com.pico.theelectricfactory.vibelab.i18n.LocalStrings
 import com.pico.theelectricfactory.vibelab.i18n.localized
 
 /**
- * Shown beside the globe after every guess, hit or miss: the capital the player was looking for.
- * Content only.
+ * Shown beside the globe after every guess, hit or miss: the capital the player was looking for,
+ * and "More info", which opens its article in the browser ([onMoreInfo] — which asks first, since
+ * that closes the game). Content only.
  */
 @Composable
-internal fun CapitalDescriptionPanel(city: City) {
+internal fun CapitalDescriptionPanel(city: City, onMoreInfo: () -> Unit) {
     val strings = LocalStrings.current
     val text = city.localized()
     DescriptionPanel {
@@ -18,6 +19,7 @@ internal fun CapitalDescriptionPanel(city: City) {
         PanelField(label = strings.population, value = strings.population(generalPopulation(city.population)))
         PanelFieldLabel(strings.didYouKnow)
         PanelBody(text.fact)
+        PanelLinkButton(label = strings.moreInfo, onClick = onMoreInfo)
     }
 }
 

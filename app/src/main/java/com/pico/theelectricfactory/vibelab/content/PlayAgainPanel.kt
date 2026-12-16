@@ -26,8 +26,8 @@ fun GameOverPanel(
     }
 }
 
-/** Starts a new game; shown under [GameOverPanel]. Content only. */
+/** Starts a new game; shown under [GameOverPanel]. [label] for a different start ("New collection"). Content only. */
 @Composable
-fun PlayAgainButton(onPlayAgain: () -> Unit) {
-    PrimaryButton(label = LocalStrings.current.playAgain, onClick = onPlayAgain)
+fun PlayAgainButton(onPlayAgain: () -> Unit, label: String = LocalStrings.current.playAgain) {
+    PrimaryButton(label = label, onClick = onPlayAgain)
 }

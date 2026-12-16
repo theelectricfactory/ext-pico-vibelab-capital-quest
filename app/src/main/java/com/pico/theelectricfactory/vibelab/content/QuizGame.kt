@@ -16,7 +16,7 @@ import kotlin.random.Random
 
 /**
  * How close a guess must land, along the Earth's surface, to count as a hit — by default. The
- * player can set it anywhere from [MIN_HIT_RADIUS_KM] to [MAX_HIT_RADIUS_KM] in the help panel,
+ * player can set it anywhere from [MIN_HIT_RADIUS_KM] to [MAX_HIT_RADIUS_KM] in Settings,
  * in steps of [HIT_RADIUS_STEP_KM].
  */
 internal const val DEFAULT_HIT_RADIUS_KM = 550
@@ -66,7 +66,7 @@ internal enum class Difficulty(val points: Int) {
     }
 }
 
-/** The continents, as the clues and the globe's labels name them (codes as in cities.json). */
+/** The continents, as the album and the globe's labels name them (codes as in cities.json). */
 internal enum class Continent(val code: String) {
     Africa("africa"),
     Europe("europe"),
@@ -81,7 +81,7 @@ internal enum class Continent(val code: String) {
     }
 }
 
-/** The second clue: a region within a continent (UN subregions, codes as in cities.json). */
+/** The first clue: a region within a continent (UN subregions, codes as in cities.json). */
 internal enum class Region(val code: String) {
     NorthAfrica("north_africa"),
     WestAfrica("west_africa"),
@@ -113,9 +113,9 @@ internal enum class Region(val code: String) {
 }
 
 /**
- * The clues a capital can be asked for, one after another, each more telling than the last: its
- * continent; then its region and the written hint; then its country — with all three open, it is
- * found. Each one costs points off the score the moment it is opened ([clueCost]).
+ * The clues a capital can be asked for, one after another, each more telling than the last and
+ * each of a different kind: its region; then the written hint, which says what the region does
+ * not; then its country — with all three open, it is found. Each one costs points off the score the moment it is opened ([clueCost]).
  */
 internal const val MAX_CLUES = 3
 
@@ -133,7 +133,7 @@ internal data class City(
     val population: Int,
     val lat: Double,
     val lon: Double,
-    /** The first two clues. */
+    /** Its continent (the album, the globe's labels) and its region (the first clue). */
     val continent: Continent,
     val region: Region,
 )
@@ -147,8 +147,8 @@ internal data class CityText(
     /** "Did you know?": a curious fact, or the political context where that matters more. */
     val fact: String,
     /**
-     * Where to look, shown on request while the city is asked. Easy and medium hints never name the
-     * country (medium ones may name its neighbours); hard ones may.
+     * The second clue: what the region does not say — neighbours, rivers, coast, a landmark. Never
+     * names the city's region, continent or country, the first and third clues (neighbours are fine).
      */
     val hint: String,
 )
@@ -181,6 +181,31 @@ internal fun generalPopulation(people: Int): PopulationFigure =
 
 private fun roundTo(n: Int, step: Int) = maxOf(step, ((n + step / 2) / step) * step)
 
+/**
+ * Which game is being played. **Classic**: every capital once, five lives, points, a best score.
+ * **Collector**: no lives and no score — every capital hit goes into the player's collection, which
+ * outlives the session, and only capitals not collected yet are asked; a miss comes back later.
+ */
+internal enum class GameMode { Classic, Collector }
+
+/**
+ * The capitals the player has collected in [GameMode.Collector], by id: true for a **gold** one —
+ * hit without opening a single clue. Only ever grows, until the player starts a new collection.
+ */
+internal data class CapitalCollection(val found: Map<String, Boolean> = emptyMap()) {
+    val size: Int
+        get() = found.size
+
+    val gold: Int
+        get() = found.count { it.value }
+
+    operator fun contains(city: City): Boolean = city.id in found
+
+    fun isGold(city: City): Boolean = found[city.id] == true
+
+    fun with(city: City, gold: Boolean): CapitalCollection = copy(found = found + (city.id to gold))
+}
+
 /** Where a round is: waiting for a tap, showing the outcome, or the game has ended. */
 internal sealed interface Stage {
     data object Asking : Stage
@@ -207,8 +232,12 @@ internal data class GameState(
     val streak: Int,
     /** Hard capitals hit since the last miss, towards [HARD_STREAK_FOR_LIFE]. */
     val hardStreak: Int = 0,
+    /**
+     * The record: the best score of a finished game. Only a game's end can raise it (see [next]) —
+     * never a hit during the game, nor a game left unfinished.
+     */
     val bestScore: Int,
-    /** The best score when this game started, to tell whether it was beaten. */
+    /** The best score when this game started: what the score bar shows until the game ends. */
     val startingBest: Int,
     val stage: Stage,
     /** Guesses inside / outside the hit radius so far this game, for the end-of-game summary. */
@@ -218,13 +247,31 @@ internal data class GameState(
     val hintsUsed: Int = 0,
     /** Clues open on the current capital, 0..[MAX_CLUES]; cleared for the next one. */
     val cluesOpened: Int = 0,
+    val mode: GameMode = GameMode.Classic,
+    /** The player's collection, kept up to date as they play; only in [GameMode.Collector]. */
+    val collection: CapitalCollection? = null,
+    /** Ids of the capitals hit so far this game, in order — their pins come back with a saved game. */
+    val hitIds: List<String> = emptyList(),
 ) {
     val city: City
         get() = deck[round]
 
-    /** What opening the next clue on the current capital costs; null once all are open. */
+    /**
+     * What opening the next clue on the current capital costs, in points off the score; null once
+     * all are open. In [GameMode.Collector] clues cost no points (there are none): 0. What they
+     * cost there is the gold — see [cluesCostGold].
+     */
     val nextClueCost: Int?
-        get() = if (cluesOpened < MAX_CLUES) clueCost(cluesOpened + 1) else null
+        get() =
+            when {
+                cluesOpened >= MAX_CLUES -> null
+                mode == GameMode.Collector -> 0
+                else -> clueCost(cluesOpened + 1)
+            }
+
+    /** Whether opening a clue now would cost the current capital its gold: the first one, in Collector. */
+    val cluesCostGold: Boolean
+        get() = mode == GameMode.Collector && cluesOpened == 0
 }
 
 /** Every capital once: easy ones first, harder ones mixed in per [DIFFICULTY_RAMP], then the rest at random. */
@@ -246,6 +293,33 @@ private fun rampedDeck(cities: List<City>, random: Random): List<City> {
     }
     deck += pools.values.flatten().shuffled(random)
     return deck
+}
+
+/**
+ * A Collector game: the capitals not in [collection] yet, dealt like a classic deck. With every
+ * capital already collected there is nothing to ask — it opens on the end, as won; the deck then
+ * holds every city only so that `city` stays readable.
+ */
+internal fun newCollectorGame(
+    cities: List<City>,
+    collection: CapitalCollection,
+    bestScore: Int,
+    random: Random = Random.Default,
+): GameState {
+    require(cities.isNotEmpty()) { "cities.json has no cities" }
+    val missing = cities.filter { it !in collection }
+    return GameState(
+        deck = if (missing.isEmpty()) cities else rampedDeck(missing, random),
+        round = 0,
+        score = 0,
+        lives = MAX_LIVES,
+        streak = 0,
+        bestScore = bestScore,
+        startingBest = bestScore,
+        stage = if (missing.isEmpty()) Stage.Over(won = true, newBest = false) else Stage.Asking,
+        mode = GameMode.Collector,
+        collection = collection,
+    )
 }
 
 internal fun newGame(cities: List<City>, bestScore: Int, random: Random = Random.Default): GameState {
@@ -271,6 +345,7 @@ internal fun newGame(cities: List<City>, bestScore: Int, random: Random = Random
 internal fun GameState.guess(lat: Double, lon: Double, hitRadiusKm: Int = DEFAULT_HIT_RADIUS_KM): GameState {
     if (stage != Stage.Asking) return this
     val km = distanceKm(lat, lon, city.lat, city.lon)
+    if (mode == GameMode.Collector) return collectorGuess(km, lat, lon, hitRadiusKm)
     if (km > hitRadiusKm) {
         return copy(
             lives = lives - 1,
@@ -293,9 +368,24 @@ internal fun GameState.guess(lat: Double, lon: Double, hitRadiusKm: Int = DEFAUL
         streak = newStreak,
         hardStreak = newHardStreak,
         lives = lives + livesGained,
-        bestScore = max(bestScore, newScore),
         hits = hits + 1,
+        hitIds = hitIds + city.id,
         stage = Stage.Result(true, km.roundToInt(), livesGained, lat, lon),
+    )
+}
+
+/**
+ * [guess] in [GameMode.Collector]: no lives, no points, no streaks. A hit goes into the collection —
+ * gold if no clue was opened on it; a miss only counts towards the tally.
+ */
+private fun GameState.collectorGuess(km: Double, lat: Double, lon: Double, hitRadiusKm: Int): GameState {
+    val hit = km <= hitRadiusKm
+    return copy(
+        hits = if (hit) hits + 1 else hits,
+        hitIds = if (hit) hitIds + city.id else hitIds,
+        misses = if (hit) misses else misses + 1,
+        collection = if (hit) collection?.with(city, gold = cluesOpened == 0) else collection,
+        stage = Stage.Result(hit, km.roundToInt(), 0, lat, lon),
     )
 }
 
@@ -310,7 +400,7 @@ internal data class StreakCallout(val count: Int, val hard: Boolean)
  * always matches the reason above it.
  */
 internal fun GameState.streakCallout(): StreakCallout? {
-    if ((stage as? Stage.Result)?.hit != true) return null
+    if (mode == GameMode.Collector || (stage as? Stage.Result)?.hit != true) return null
     val hard = city.difficulty == Difficulty.Hard
     val hardLife = hard && hardStreak % HARD_STREAK_FOR_LIFE == 0
     val plainLife = streak % STREAK_FOR_LIFE == 0
@@ -339,13 +429,25 @@ internal fun GameState.openClue(): GameState {
 internal val GameState.isLastLifeLost: Boolean
     get() = (stage as? Stage.Result)?.hit == false && lives <= 0
 
-/** Leaves the result: on to the next capital, or to the end — out of lives, or out of capitals. */
-internal fun GameState.next(): GameState {
+/**
+ * Leaves the result: on to the next capital, or to the end — out of lives, or out of capitals. In
+ * [GameMode.Collector], once the deck runs out, the capitals missed in it are dealt again, until
+ * every one is collected.
+ */
+internal fun GameState.next(random: Random = Random.Default): GameState {
     if (stage !is Stage.Result) return this
+    if (mode == GameMode.Collector && round + 1 >= deck.size) {
+        // The deck was dealt from what was missing, so what is still missing is in it.
+        val missed = deck.filter { collection?.contains(it) != true }
+        return if (missed.isEmpty()) copy(stage = Stage.Over(won = true, newBest = false))
+        else copy(deck = rampedDeck(missed, random), round = 0, stage = Stage.Asking, cluesOpened = 0)
+    }
+    // The game's end is the only place the record moves.
     val newBest = score > startingBest
+    val best = max(bestScore, score)
     return when {
-        lives <= 0 -> copy(stage = Stage.Over(won = false, newBest = newBest))
-        round + 1 >= deck.size -> copy(stage = Stage.Over(won = true, newBest = newBest))
+        lives <= 0 -> copy(stage = Stage.Over(won = false, newBest = newBest), bestScore = best)
+        round + 1 >= deck.size -> copy(stage = Stage.Over(won = true, newBest = newBest), bestScore = best)
         else -> copy(round = round + 1, stage = Stage.Asking, cluesOpened = 0)
     }
 }

@@ -1,0 +1,906 @@
+{
+ "abu_dhabi": {
+  "wikipedia": "Abu Dhabi",
+  "baidu": 7587349
+ },
+ "abuja": {
+  "wikipedia": "Abuja",
+  "baidu": 1564190
+ },
+ "accra": {
+  "wikipedia": "Accra",
+  "baidu": 1573933
+ },
+ "adamstown": {
+  "wikipedia": "Adamstown, Pitcairn Islands",
+  "baidu": 5664156
+ },
+ "addis_ababa": {
+  "wikipedia": "Addis Ababa",
+  "baidu": 1784525
+ },
+ "algiers": {
+  "wikipedia": "Algiers",
+  "baidu": 270706
+ },
+ "alofi": {
+  "wikipedia": "Alofi"
+ },
+ "amman": {
+  "wikipedia": "Amman",
+  "baidu": 1898776
+ },
+ "amsterdam": {
+  "wikipedia": "Amsterdam",
+  "baidu": 814
+ },
+ "andorra_la_vella": {
+  "wikipedia": "Andorra la Vella",
+  "baidu": 4473853
+ },
+ "ankara": {
+  "wikipedia": "Ankara",
+  "baidu": 582023
+ },
+ "antananarivo": {
+  "wikipedia": "Antananarivo",
+  "baidu": 1833565
+ },
+ "apia": {
+  "wikipedia": "Apia",
+  "baidu": 887374
+ },
+ "ashgabat": {
+  "wikipedia": "Ashgabat",
+  "baidu": 1951395
+ },
+ "asmara": {
+  "wikipedia": "Asmara",
+  "baidu": 566468
+ },
+ "astana": {
+  "wikipedia": "Astana",
+  "baidu": 542960
+ },
+ "asuncion": {
+  "wikipedia": "Asunción",
+  "baidu": 454721
+ },
+ "athens": {
+  "wikipedia": "Athens",
+  "baidu": 588256
+ },
+ "avarua": {
+  "wikipedia": "Avarua",
+  "baidu": 4803804
+ },
+ "baghdad": {
+  "wikipedia": "Baghdad",
+  "baidu": 3905
+ },
+ "baku": {
+  "wikipedia": "Baku",
+  "baidu": 4852108
+ },
+ "bamako": {
+  "wikipedia": "Bamako",
+  "baidu": 4746996
+ },
+ "bandar_seri_begawan": {
+  "wikipedia": "Bandar Seri Begawan",
+  "baidu": 622064
+ },
+ "bangkok": {
+  "wikipedia": "Bangkok",
+  "baidu": 412946
+ },
+ "bangui": {
+  "wikipedia": "Bangui",
+  "baidu": 1336194
+ },
+ "banjul": {
+  "wikipedia": "Banjul",
+  "baidu": 1751253
+ },
+ "basseterre": {
+  "wikipedia": "Basseterre",
+  "baidu": 84486
+ },
+ "beijing": {
+  "wikipedia": "Beijing",
+  "baidu": 126069
+ },
+ "beirut": {
+  "wikipedia": "Beirut",
+  "baidu": 2396220
+ },
+ "belgrade": {
+  "wikipedia": "Belgrade",
+  "baidu": 3185024
+ },
+ "belmopan": {
+  "wikipedia": "Belmopan",
+  "baidu": 4912330
+ },
+ "berlin": {
+  "wikipedia": "Berlin",
+  "baidu": 62846893
+ },
+ "bern": {
+  "wikipedia": "Bern",
+  "baidu": 891425
+ },
+ "bishkek": {
+  "wikipedia": "Bishkek",
+  "baidu": 3162957
+ },
+ "bissau": {
+  "wikipedia": "Bissau",
+  "baidu": 4746427
+ },
+ "bogota": {
+  "wikipedia": "Bogotá",
+  "baidu": 23640260
+ },
+ "brasilia": {
+  "wikipedia": "Brasília",
+  "baidu": 503339
+ },
+ "bratislava": {
+  "wikipedia": "Bratislava",
+  "baidu": 3566429
+ },
+ "brazzaville": {
+  "wikipedia": "Brazzaville",
+  "baidu": 49178
+ },
+ "bridgetown": {
+  "wikipedia": "Bridgetown",
+  "baidu": 6670537
+ },
+ "brussels": {
+  "wikipedia": "Brussels",
+  "baidu": 927298
+ },
+ "bucharest": {
+  "wikipedia": "Bucharest",
+  "baidu": 1832994
+ },
+ "budapest": {
+  "wikipedia": "Budapest",
+  "baidu": 21868
+ },
+ "buenos_aires": {
+  "wikipedia": "Buenos Aires",
+  "baidu": 19732394
+ },
+ "cairo": {
+  "wikipedia": "Cairo",
+  "baidu": 80759
+ },
+ "canberra": {
+  "wikipedia": "Canberra",
+  "baidu": 261171
+ },
+ "caracas": {
+  "wikipedia": "Caracas",
+  "baidu": 3639816
+ },
+ "castries": {
+  "wikipedia": "Castries",
+  "baidu": 2020789
+ },
+ "charlotte_amalie": {
+  "wikipedia": "Charlotte Amalie, U.S. Virgin Islands",
+  "baidu": 1555810
+ },
+ "chisinau": {
+  "wikipedia": "Chișinău",
+  "baidu": 4971280
+ },
+ "cockburn_town": {
+  "wikipedia": "Cockburn Town",
+  "baidu": 2112272
+ },
+ "conakry": {
+  "wikipedia": "Conakry",
+  "baidu": 525165
+ },
+ "copenhagen": {
+  "wikipedia": "Copenhagen",
+  "baidu": 32328
+ },
+ "dakar": {
+  "wikipedia": "Dakar",
+  "baidu": 1552511
+ },
+ "damascus": {
+  "wikipedia": "Damascus",
+  "baidu": 62531631
+ },
+ "dhaka": {
+  "wikipedia": "Dhaka",
+  "baidu": 1552572
+ },
+ "dili": {
+  "wikipedia": "Dili",
+  "baidu": 3625643
+ },
+ "djibouti": {
+  "wikipedia": "Djibouti",
+  "baidu": 7127164
+ },
+ "dodoma": {
+  "wikipedia": "Dodoma",
+  "baidu": 7763325
+ },
+ "doha": {
+  "wikipedia": "Doha",
+  "baidu": 644297
+ },
+ "douglas": {
+  "wikipedia": "Douglas, Isle of Man"
+ },
+ "dublin": {
+  "wikipedia": "Dublin",
+  "baidu": 64644301
+ },
+ "dushanbe": {
+  "wikipedia": "Dushanbe",
+  "baidu": 5421145
+ },
+ "flying_fish_cove": {
+  "wikipedia": "Flying Fish Cove",
+  "baidu": 15578609
+ },
+ "freetown": {
+  "wikipedia": "Freetown",
+  "baidu": 1784377
+ },
+ "funafuti": {
+  "wikipedia": "Funafuti",
+  "baidu": 887684
+ },
+ "gaborone": {
+  "wikipedia": "Gaborone",
+  "baidu": 435964
+ },
+ "george_town": {
+  "wikipedia": "George Town, Cayman Islands"
+ },
+ "georgetown": {
+  "wikipedia": "Georgetown, Guyana",
+  "baidu": 84480
+ },
+ "gitega": {
+  "wikipedia": "Gitega",
+  "baidu": 3628414
+ },
+ "guatemala_city": {
+  "wikipedia": "Guatemala City",
+  "baidu": 8543677
+ },
+ "gustavia": {
+  "wikipedia": "Gustavia",
+  "baidu": 7558764
+ },
+ "hagatna": {
+  "wikipedia": "Hagåtña, Guam",
+  "baidu": 10133358
+ },
+ "hamilton": {
+  "wikipedia": "Hamilton Harbour, Bermuda",
+  "baidu": 9277911
+ },
+ "hanoi": {
+  "wikipedia": "Hanoi",
+  "baidu": 2396382
+ },
+ "harare": {
+  "wikipedia": "Harare",
+  "baidu": 1829862
+ },
+ "havana": {
+  "wikipedia": "Havana",
+  "baidu": 3283
+ },
+ "helsinki": {
+  "wikipedia": "Helsinki",
+  "baidu": 576095
+ },
+ "hong_kong": {
+  "wikipedia": "Hong Kong",
+  "baidu": 24510970
+ },
+ "honiara": {
+  "wikipedia": "Honiara",
+  "baidu": 642448
+ },
+ "islamabad": {
+  "wikipedia": "Islamabad",
+  "baidu": 594863
+ },
+ "jakarta": {
+  "wikipedia": "Jakarta",
+  "baidu": 643415
+ },
+ "jamestown": {
+  "wikipedia": "Jamestown, Saint Helena"
+ },
+ "jerusalem": {
+  "wikipedia": "Jerusalem",
+  "baidu": 6115
+ },
+ "juba": {
+  "wikipedia": "Juba",
+  "baidu": 6707321
+ },
+ "kabul": {
+  "wikipedia": "Kabul",
+  "baidu": 553544
+ },
+ "kampala": {
+  "wikipedia": "Kampala",
+  "baidu": 2035504
+ },
+ "kathmandu": {
+  "wikipedia": "Kathmandu",
+  "baidu": 680191
+ },
+ "khartoum": {
+  "wikipedia": "Khartoum",
+  "baidu": 1864546
+ },
+ "kigali": {
+  "wikipedia": "Kigali",
+  "baidu": 525515
+ },
+ "kingston": {
+  "wikipedia": "Kingston, Jamaica",
+  "baidu": 84481
+ },
+ "kingston_norfolk_island": {
+  "wikipedia": "Kingston, Norfolk Island"
+ },
+ "kingstown": {
+  "wikipedia": "Kingstown"
+ },
+ "kinshasa": {
+  "wikipedia": "Kinshasa",
+  "baidu": 1336110
+ },
+ "kuala_lumpur": {
+  "wikipedia": "Kuala Lumpur",
+  "baidu": 66808911
+ },
+ "kuwait_city": {
+  "wikipedia": "Kuwait City",
+  "baidu": 4821069
+ },
+ "kyiv": {
+  "wikipedia": "Battle of Kyiv (2022)",
+  "baidu": 1394806
+ },
+ "libreville": {
+  "wikipedia": "Libreville",
+  "baidu": 526509
+ },
+ "lilongwe": {
+  "wikipedia": "Lilongwe",
+  "baidu": 623866
+ },
+ "lima": {
+  "wikipedia": "Lima",
+  "baidu": 4164705
+ },
+ "lisbon": {
+  "wikipedia": "Lisbon",
+  "baidu": 4576
+ },
+ "ljubljana": {
+  "wikipedia": "Ljubljana",
+  "baidu": 1691947
+ },
+ "lome": {
+  "wikipedia": "Lomé",
+  "baidu": 1607418
+ },
+ "london": {
+  "wikipedia": "London",
+  "baidu": 862
+ },
+ "longyearbyen": {
+  "wikipedia": "Longyearbyen",
+  "baidu": 8192773
+ },
+ "luanda": {
+  "wikipedia": "Luanda",
+  "baidu": 521151
+ },
+ "lusaka": {
+  "wikipedia": "Lusaka",
+  "baidu": 526219
+ },
+ "luxembourg": {
+  "wikipedia": "Luxembourg",
+  "baidu": 418915
+ },
+ "macau": {
+  "wikipedia": "Macau",
+  "baidu": 50041229
+ },
+ "madrid": {
+  "wikipedia": "Madrid",
+  "baidu": 753
+ },
+ "majuro": {
+  "wikipedia": "Majuro",
+  "baidu": 2361117
+ },
+ "malabo": {
+  "wikipedia": "Malabo",
+  "baidu": 524116
+ },
+ "male": {
+  "wikipedia": "Malé",
+  "baidu": 625208
+ },
+ "managua": {
+  "wikipedia": "Managua",
+  "baidu": 1150642
+ },
+ "manama": {
+  "wikipedia": "Manama",
+  "baidu": 1395461
+ },
+ "manila": {
+  "wikipedia": "Manila",
+  "baidu": 646108
+ },
+ "maputo": {
+  "wikipedia": "Maputo",
+  "baidu": 623492
+ },
+ "mariehamn": {
+  "wikipedia": "Mariehamn",
+  "baidu": 15839635
+ },
+ "marigot": {
+  "wikipedia": "Marigot, Saint Martin",
+  "baidu": 7074024
+ },
+ "maseru": {
+  "wikipedia": "Maseru",
+  "baidu": 3020631
+ },
+ "mata_utu": {
+  "wikipedia": "Mata Utu",
+  "baidu": 5664305
+ },
+ "mbabane": {
+  "wikipedia": "Mbabane",
+  "baidu": 4531490
+ },
+ "mexico_city": {
+  "wikipedia": "Mexico City",
+  "baidu": 724703
+ },
+ "minsk": {
+  "wikipedia": "Minsk",
+  "baidu": 13839168
+ },
+ "mogadishu": {
+  "wikipedia": "Mogadishu",
+  "baidu": 820583
+ },
+ "monaco": {
+  "wikipedia": "Monaco",
+  "baidu": 127488
+ },
+ "monrovia": {
+  "wikipedia": "Monrovia",
+  "baidu": 4747428
+ },
+ "montevideo": {
+  "wikipedia": "Montevideo",
+  "baidu": 1150549
+ },
+ "moroni": {
+  "wikipedia": "Moroni, Comoros",
+  "baidu": 10294128
+ },
+ "moscow": {
+  "wikipedia": "Moscow",
+  "baidu": 5522
+ },
+ "muscat": {
+  "wikipedia": "Muscat",
+  "baidu": 3023625
+ },
+ "n_djamena": {
+  "wikipedia": "N'Djamena",
+  "baidu": 523172
+ },
+ "nairobi": {
+  "wikipedia": "Nairobi",
+  "baidu": 1832616
+ },
+ "nassau": {
+  "wikipedia": "Nassau, Bahamas",
+  "baidu": 482718
+ },
+ "naypyidaw": {
+  "wikipedia": "Naypyidaw",
+  "baidu": 8646683
+ },
+ "new_delhi": {
+  "wikipedia": "New Delhi",
+  "baidu": 643211
+ },
+ "ngerulmud": {
+  "wikipedia": "Ngerulmud",
+  "baidu": 2452582
+ },
+ "niamey": {
+  "wikipedia": "Niamey",
+  "baidu": 1682610
+ },
+ "nouakchott": {
+  "wikipedia": "Nouakchott",
+  "baidu": 1751442
+ },
+ "noumea": {
+  "wikipedia": "Nouméa",
+  "baidu": 4801021
+ },
+ "nuku_alofa": {
+  "wikipedia": "Nukuʻalofa",
+  "baidu": 2247215
+ },
+ "nuuk": {
+  "wikipedia": "Nuuk",
+  "baidu": 1305425
+ },
+ "oranjestad": {
+  "wikipedia": "Oranjestad",
+  "baidu": 10788371
+ },
+ "oslo": {
+  "wikipedia": "Oslo",
+  "baidu": 890894
+ },
+ "ottawa": {
+  "wikipedia": "Ottawa",
+  "baidu": 377740
+ },
+ "ouagadougou": {
+  "wikipedia": "Ouagadougou",
+  "baidu": 622895
+ },
+ "pago_pago": {
+  "wikipedia": "Pago Pago, American Samoa",
+  "baidu": 4801814
+ },
+ "palikir": {
+  "wikipedia": "Palikir",
+  "baidu": 2367036
+ },
+ "panama_city": {
+  "wikipedia": "Panama City",
+  "baidu": 6910973
+ },
+ "papeete": {
+  "wikipedia": "Papeete",
+  "baidu": 4803394
+ },
+ "paramaribo": {
+  "wikipedia": "Paramaribo",
+  "baidu": 1150404
+ },
+ "paris": {
+  "wikipedia": "Paris",
+  "baidu": 858
+ },
+ "philipsburg": {
+  "wikipedia": "Philipsburg, Sint Maarten",
+  "baidu": 10798744
+ },
+ "phnom_penh": {
+  "wikipedia": "Phnom Penh",
+  "baidu": 10940098
+ },
+ "plymouth": {
+  "wikipedia": "Plymouth, Montserrat"
+ },
+ "podgorica": {
+  "wikipedia": "Podgorica",
+  "baidu": 4724828
+ },
+ "port_louis": {
+  "wikipedia": "Port Louis",
+  "baidu": 1833264
+ },
+ "port_moresby": {
+  "wikipedia": "Port Moresby",
+  "baidu": 1792791
+ },
+ "port_vila": {
+  "wikipedia": "Port Vila",
+  "baidu": 2246753
+ },
+ "port_au_prince": {
+  "wikipedia": "Port-au-Prince",
+  "baidu": 1149859
+ },
+ "port_of_spain": {
+  "wikipedia": "Port of Spain",
+  "baidu": 971890
+ },
+ "porto_novo": {
+  "wikipedia": "Porto-Novo",
+  "baidu": 1982066
+ },
+ "prague": {
+  "wikipedia": "Prague",
+  "baidu": 632
+ },
+ "praia": {
+  "wikipedia": "Praia",
+  "baidu": 623153
+ },
+ "pretoria": {
+  "wikipedia": "Pretoria",
+  "baidu": 9261614
+ },
+ "pyongyang": {
+  "wikipedia": "Pyongyang",
+  "baidu": 4382481
+ },
+ "quito": {
+  "wikipedia": "Quito",
+  "baidu": 1020562
+ },
+ "rabat": {
+  "wikipedia": "Rabat",
+  "baidu": 1579637
+ },
+ "ramallah": {
+  "wikipedia": "Ramallah and al-Bireh Governorate",
+  "baidu": 7020918
+ },
+ "reykjavik": {
+  "wikipedia": "Reykjavík",
+  "baidu": 524172
+ },
+ "riga": {
+  "wikipedia": "Riga",
+  "baidu": 2710469
+ },
+ "riyadh": {
+  "wikipedia": "Riyadh",
+  "baidu": 505349
+ },
+ "road_town": {
+  "wikipedia": "Road Town",
+  "baidu": 2940831
+ },
+ "rome": {
+  "wikipedia": "Rome",
+  "baidu": 14033
+ },
+ "roseau": {
+  "wikipedia": "Roseau"
+ },
+ "saint_george_s": {
+  "wikipedia": "St. George's, Grenada",
+  "baidu": 2827725
+ },
+ "saint_helier": {
+  "wikipedia": "St Helier",
+  "baidu": 995615
+ },
+ "saint_john_s": {
+  "wikipedia": "St. John's, Antigua and Barbuda"
+ },
+ "saint_peter_port": {
+  "wikipedia": "Saint Peter Port",
+  "baidu": 16987484
+ },
+ "saint_pierre": {
+  "wikipedia": "Saint-Pierre, Saint Pierre and Miquelon",
+  "baidu": 15884518
+ },
+ "saipan": {
+  "wikipedia": "Saipan, Northern Mariana Islands",
+  "baidu": 621254
+ },
+ "san_jose": {
+  "wikipedia": "San José, Costa Rica"
+ },
+ "san_juan": {
+  "wikipedia": "San Juan, Puerto Rico"
+ },
+ "san_marino": {
+  "wikipedia": "San Marino",
+  "baidu": 6118167
+ },
+ "san_salvador": {
+  "wikipedia": "San Salvador",
+  "baidu": 84487
+ },
+ "sanaa": {
+  "wikipedia": "Sanaa",
+  "baidu": 63268407
+ },
+ "santiago": {
+  "wikipedia": "Santiago",
+  "baidu": 2756042
+ },
+ "santo_domingo": {
+  "wikipedia": "Santo Domingo",
+  "baidu": 1150175
+ },
+ "sarajevo": {
+  "wikipedia": "Sarajevo",
+  "baidu": 1518109
+ },
+ "seoul": {
+  "wikipedia": "Seoul",
+  "baidu": 4872544
+ },
+ "singapore": {
+  "wikipedia": "Singapore",
+  "baidu": 145065
+ },
+ "skopje": {
+  "wikipedia": "Skopje",
+  "baidu": 2887440
+ },
+ "sofia": {
+  "wikipedia": "Sofia",
+  "baidu": 1108465
+ },
+ "sri_jayawardenepura_kotte": {
+  "wikipedia": "Sri Jayawardenepura Kotte",
+  "baidu": 60755470
+ },
+ "stockholm": {
+  "wikipedia": "Stockholm",
+  "baidu": 576667
+ },
+ "sucre": {
+  "wikipedia": "Sucre"
+ },
+ "suva": {
+  "wikipedia": "Suva",
+  "baidu": 887957
+ },
+ "sao_tome": {
+  "wikipedia": "São Tomé",
+  "baidu": 623341
+ },
+ "tallinn": {
+  "wikipedia": "Tallinn",
+  "baidu": 686284
+ },
+ "tarawa": {
+  "wikipedia": "Tarawa",
+  "baidu": 3689367
+ },
+ "tashkent": {
+  "wikipedia": "Tashkent",
+  "baidu": 55505
+ },
+ "tbilisi": {
+  "wikipedia": "Tbilisi",
+  "baidu": 4971081
+ },
+ "tegucigalpa": {
+  "wikipedia": "Tegucigalpa",
+  "baidu": 1149729
+ },
+ "tehran": {
+  "wikipedia": "Tehran",
+  "baidu": 1518203
+ },
+ "the_valley": {
+  "wikipedia": "The Valley, Anguilla"
+ },
+ "thimphu": {
+  "wikipedia": "Thimphu",
+  "baidu": 6021348
+ },
+ "tirana": {
+  "wikipedia": "Tirana",
+  "baidu": 3424282
+ },
+ "tokyo": {
+  "wikipedia": "Tokyo",
+  "baidu": 1618830
+ },
+ "tripoli": {
+  "wikipedia": "Tripoli, Libya",
+  "baidu": 60636
+ },
+ "tunis": {
+  "wikipedia": "Tunis",
+  "baidu": 1871945
+ },
+ "torshavn": {
+  "wikipedia": "Tórshavn",
+  "baidu": 1167927
+ },
+ "ulaanbaatar": {
+  "wikipedia": "Ulaanbaatar",
+  "baidu": 266971
+ },
+ "vaduz": {
+  "wikipedia": "Vaduz",
+  "baidu": 18030551
+ },
+ "valletta": {
+  "wikipedia": "Valletta",
+  "baidu": 1680854
+ },
+ "vatican_city": {
+  "wikipedia": "Vatican City",
+  "baidu": 6118130
+ },
+ "victoria": {
+  "wikipedia": "Victoria, Seychelles"
+ },
+ "vienna": {
+  "wikipedia": "Vienna",
+  "baidu": 6412
+ },
+ "vientiane": {
+  "wikipedia": "Vientiane",
+  "baidu": 62589633
+ },
+ "vilnius": {
+  "wikipedia": "Vilnius",
+  "baidu": 4469697
+ },
+ "warsaw": {
+  "wikipedia": "Warsaw",
+  "baidu": 63278569
+ },
+ "washington_dc": {
+  "wikipedia": "Washington, D.C.",
+  "baidu": 25610
+ },
+ "wellington": {
+  "wikipedia": "Wellington",
+  "baidu": 3698
+ },
+ "west_island": {
+  "wikipedia": "West Island, Cocos (Keeling) Islands"
+ },
+ "willemstad": {
+  "wikipedia": "Willemstad",
+  "baidu": 8236400
+ },
+ "windhoek": {
+  "wikipedia": "Windhoek",
+  "baidu": 526910
+ },
+ "yamoussoukro": {
+  "wikipedia": "Yamoussoukro",
+  "baidu": 4747798
+ },
+ "yaounde": {
+  "wikipedia": "Yaoundé",
+  "baidu": 2395263
+ },
+ "yaren": {
+  "wikipedia": "Yaren"
+ },
+ "yerevan": {
+  "wikipedia": "Yerevan",
+  "baidu": 1964651
+ },
+ "zagreb": {
+  "wikipedia": "Zagreb",
+  "baidu": 1831809
+ }
+}

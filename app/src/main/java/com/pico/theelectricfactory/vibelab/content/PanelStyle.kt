@@ -1,6 +1,5 @@
 package com.pico.theelectricfactory.vibelab.content
 
-import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -44,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -55,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Icon
@@ -66,15 +65,12 @@ import com.pico.spatial.ui.foundation.haptic.controllerHapticFeedback
 import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.pico.spatial.ui.foundation.hover.tween
 import com.pico.spatial.ui.foundation.layout.offset
-import com.pico.spatial.ui.foundation.material.backgroundMaterial
 import com.pico.spatial.ui.platform.Material
 import com.pico.theelectricfactory.vibelab.i18n.AppLanguage
 import com.pico.theelectricfactory.vibelab.i18n.LocalAppLanguage
 import com.pico.theelectricfactory.vibelab.i18n.LocalStrings
 import com.pico.theelectricfactory.vibelab.theme.fontFamily
-import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 /*
  * The single place the panels' look is defined.
@@ -104,58 +100,15 @@ internal val HINT_TEXT_COLOR = Color(0xFF9AA2B1)
 internal val DIFFICULTY_EASY_COLOR = Color(0xFF3FD2B0)
 internal val DIFFICULTY_MEDIUM_COLOR = Color(0xFFE8B34A)
 internal val DIFFICULTY_HARD_COLOR = Color(0xFFE06D4A)
+
+/** A gold capital in the collection — hit without a clue: its pin, and its count on the collection bar. */
+internal val COLLECTION_GOLD_COLOR = Color(0xFFFFC83D)
 internal val PROMPT_PANEL_BACKDROP = Color(0xFF22262F)
 internal val PROMPT_PANEL_BORDER = Color(0xFF3A404D)
 
-/**
- * The panels' glass: slate, a touch lighter at the top than at the bottom as if lit from above, at
- * [PANEL_SURFACE_ALPHA] over the backdrop material — a dark smoked glass.
- */
-private val PANEL_SURFACE_TOP = Color(0xFF2C313C)
-private val PANEL_SURFACE_BOTTOM = Color(0xFF1B1E26)
-private const val PANEL_SURFACE_ALPHA = 0.9f
-
-// The panels' edge and sheen, as numbers: the brushes below, and the glass baked for 3D
-// ([glassPlateBitmap]), both read them.
-private const val PANEL_EDGE_TOP_ALPHA = 0.42f
-private const val PANEL_EDGE_BOTTOM_ALPHA = 0.07f
-private const val PANEL_SHEEN_TOP_ALPHA = 0.17f
-private const val PANEL_SHEEN_MID_ALPHA = 0.05f
-private const val PANEL_SHEEN_MID = 0.4f
-private const val PANEL_SHEEN_END = 0.65f
-internal val PANEL_SURFACE =
-    Brush.verticalGradient(
-        listOf(PANEL_SURFACE_TOP.copy(alpha = PANEL_SURFACE_ALPHA), PANEL_SURFACE_BOTTOM.copy(alpha = PANEL_SURFACE_ALPHA))
-    )
-
-/** The glass's edge: a fine line catching the light at the top, fading towards the bottom. */
-internal val PANEL_EDGE =
-    Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = PANEL_EDGE_TOP_ALPHA), Color.White.copy(alpha = PANEL_EDGE_BOTTOM_ALPHA))
-    )
-
-/**
- * The glass's sheen: a soft reflection of light across its upper part, laid over the surface — what
- * makes it read as polished glass rather than a flat tint.
- */
-internal val PANEL_SHEEN =
-    Brush.verticalGradient(
-        0f to Color.White.copy(alpha = PANEL_SHEEN_TOP_ALPHA),
-        PANEL_SHEEN_MID to Color.White.copy(alpha = PANEL_SHEEN_MID_ALPHA),
-        PANEL_SHEEN_END to Color.Transparent,
-    )
-
-/** A button's gloss: brighter and tighter than the panels' sheen, over its own colour. */
-internal val BUTTON_GLOSS =
-    Brush.verticalGradient(
-        0f to Color.White.copy(alpha = 0.46f),
-        0.5f to Color.White.copy(alpha = 0.12f),
-        1f to Color.Transparent,
-    )
-
-/** A button's edge: light along the top, nearly gone at the bottom. */
-internal val BUTTON_EDGE =
-    Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.1f)))
+/** The panels' glass: slate, a touch lighter at the top than at the bottom as if lit from above (PanelGlass.kt). */
+internal val PANEL_SURFACE_TOP = Color(0xFF2C313C)
+internal val PANEL_SURFACE_BOTTOM = Color(0xFF1B1E26)
 
 /** The 3D move bar under the game (MoveBar.kt): a light slate that reads against the room, like the glass's edge. */
 internal val MOVE_BAR_COLOR = Color(0xFF7A8296)
@@ -198,21 +151,16 @@ private const val CHINESE_TRACKING = 0.25f
 /** How opaque a disabled control is drawn. */
 internal const val DISABLED_ALPHA = 0.35f
 
-/** The secondary buttons' navy. */
-internal val INFO_PANEL_BACKDROP = Color(0xFF353A46)
-
 internal val PRIMARY_BUTTON_WIDTH = 340.dp
-/** The `large` [PrimaryButton], for the intro's Launch Game. */
-internal val PRIMARY_BUTTON_LARGE_WIDTH = 460.dp
-internal val PRIMARY_BUTTON_CORNER_RADIUS = 18.dp
-internal val PRIMARY_BUTTON_GRADIENT = listOf(Color(0xFF4FA6EC), Color(0xFF6BD8EE))
-internal val PRIMARY_BUTTON_TEXT_COLOR = Color(0xFF0D1B2C)
-
 /**
- * The panels' smoked-glass surface: clip → material → tint → padding, in that order (swapping it
- * flattens the glass), with the [PANEL_SURFACE] gradient and the [PANEL_EDGE] outline, under
- * [PromptPanel] and [DescriptionPanel].
+ * The `large` [PrimaryButton], for the intro's mode buttons. Three of them in a row (Continue,
+ * Classic, Collector) must fit a wrapped panel's width: past about 1,280 dp for the row, the
+ * platform squeezes the last button.
  */
+internal val PRIMARY_BUTTON_LARGE_WIDTH = 380.dp
+internal val PRIMARY_BUTTON_CORNER_RADIUS = 18.dp
+
+/** The surface under [PromptPanel], [DescriptionPanel] and the rest: the glass ([panelGlass]), then its padding. */
 @Composable
 private fun DarkPanel(
     centered: Boolean,
@@ -220,15 +168,10 @@ private fun DarkPanel(
     padding: PaddingValues = PANEL_PADDING,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(PANEL_CORNER_RADIUS)
     Column(
         modifier =
             Modifier.width(width)
-                .clip(shape)
-                .backgroundMaterial(true, PANEL_MATERIAL)
-                .background(PANEL_SURFACE)
-                .background(PANEL_SHEEN)
-                .border(1.dp, PANEL_EDGE, shape)
+                .panelGlass()
                 .padding(padding),
         verticalArrangement = Arrangement.spacedBy(22.dp),
         horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
@@ -263,6 +206,44 @@ private val DIALOG_PANEL_PADDING = PaddingValues(horizontal = 32.dp, vertical = 
 internal fun DialogPanel(content: @Composable ColumnScope.() -> Unit) =
     PromptColumn(PANEL_WIDTH, content, DIALOG_PANEL_PADDING)
 
+/**
+ * A [DialogPanel] as narrow as the side panels ([DESCRIPTION_PANEL_WIDTH]), for one that opens
+ * beside the globe rather than in front of it (Collector's album, in the clues' place).
+ */
+@Composable
+internal fun SideDialogPanel(content: @Composable ColumnScope.() -> Unit) =
+    PromptColumn(DESCRIPTION_PANEL_WIDTH, content, DIALOG_PANEL_PADDING)
+
+/**
+ * A [DialogPanel] laid out wide rather than tall: [header] centred on top, two columns of settings
+ * side by side ([left], [right], each [WIDE_DIALOG_COLUMN_WIDTH]), and [actions] in one centred row
+ * beneath. Settings uses it because a panel stacked any taller is cut off at the bottom by the
+ * platform, however its content is measured.
+ */
+@Composable
+internal fun WideDialogPanel(
+    header: @Composable ColumnScope.() -> Unit,
+    left: @Composable ColumnScope.() -> Unit,
+    right: @Composable ColumnScope.() -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+) =
+    PromptColumn(
+        width = WIDE_DIALOG_COLUMN_WIDTH * 2 + WIDE_DIALOG_COLUMN_GAP + WIDE_DIALOG_SIDE_PADDING * 2,
+        content = {
+            header()
+            Row(horizontalArrangement = Arrangement.spacedBy(WIDE_DIALOG_COLUMN_GAP)) {
+                Column(Modifier.width(WIDE_DIALOG_COLUMN_WIDTH), content = left)
+                Column(Modifier.width(WIDE_DIALOG_COLUMN_WIDTH), content = right)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(WIDE_DIALOG_COLUMN_GAP), content = actions)
+        },
+        padding = PaddingValues(horizontal = WIDE_DIALOG_SIDE_PADDING, vertical = 28.dp),
+    )
+
+private val WIDE_DIALOG_COLUMN_WIDTH = 430.dp
+private val WIDE_DIALOG_COLUMN_GAP = 48.dp
+private val WIDE_DIALOG_SIDE_PADDING = 32.dp
+
 @Composable
 private fun PromptColumn(
     width: Dp,
@@ -290,6 +271,22 @@ internal fun DescriptionPanel(content: @Composable ColumnScope.() -> Unit) =
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
+
+/** A small button at the foot of a [DescriptionPanel] ("More info"): the secondary look. */
+@Composable
+internal fun PanelLinkButton(label: String, onClick: () -> Unit) {
+    Box(modifier = Modifier.padding(top = 6.dp)) {
+        ActionButton(
+            label = label,
+            onClick = onClick,
+            modifier = Modifier.width(LINK_BUTTON_WIDTH),
+            look = ButtonLook.Secondary,
+            verticalPadding = 12.dp,
+        )
+    }
+}
+
+private val LINK_BUTTON_WIDTH = 200.dp
 
 /** A heading inside a [DescriptionPanel]: the city's name, left-aligned. */
 @Composable
@@ -433,25 +430,20 @@ internal fun PanelToggle(label: String, checked: Boolean, onCheckedChange: (Bool
 
 /**
  * A wide pill switch with its state written inside — "ON" beside the thumb on the right, "OFF"
- * beside it on the left. On, it takes [PrimaryButton]'s gradient; off, the quiet outlined navy of
+ * beside it on the left. On, it takes [PrimaryButton]'s look; off, the quiet navy of
  * the secondary buttons. [PrimaryButton]'s interaction recipe, the thumb sliding between the ends.
  */
 @Composable
 private fun OnOffSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val strings = LocalStrings.current
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(percent = 50)
+    val look = if (checked) ButtonLook.Primary else ButtonLook.Secondary
     val thumbX by animateDpAsState(if (checked) ON_OFF_THUMB_TRAVEL else 0.dp, label = "thumb")
     Box(
         modifier =
             Modifier.size(ON_OFF_SWITCH_WIDTH, ON_OFF_SWITCH_HEIGHT)
                 .offset(z = FLOATING_CARD_Z_OFFSET)
-                .clip(shape)
-                .background(
-                    if (checked) Brush.linearGradient(PRIMARY_BUTTON_GRADIENT) else SolidColor(SECONDARY_BUTTON_BACKDROP)
-                )
-                .background(BUTTON_GLOSS)
-                .border(1.dp, BUTTON_EDGE, shape)
+                .buttonGlass(look, ON_OFF_SWITCH_HEIGHT / 2)
                 .spatialHoverEffect()
                 .toggleable(
                     value = checked,
@@ -479,7 +471,7 @@ private fun OnOffSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
                         fontWeight = FontWeight.Bold,
                         letterSpacing = tracking(1.sp),
                     ),
-                color = if (checked) PRIMARY_BUTTON_TEXT_COLOR else SECONDARY_BUTTON_TEXT_COLOR,
+                color = BUTTON_TEXT_COLOR,
                 maxLines = 1,
             )
         }
@@ -489,7 +481,6 @@ private fun OnOffSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
                     .size(ON_OFF_THUMB_SIZE)
                     .clip(CircleShape)
                     .background(if (checked) ON_OFF_THUMB_ON_COLOR else ON_OFF_THUMB_OFF_COLOR)
-                    .background(BUTTON_GLOSS)
         )
     }
 }
@@ -560,61 +551,17 @@ internal fun StatusBar(
     glass: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(PANEL_CORNER_RADIUS)
     Row(
         modifier =
             Modifier.width(width)
                 .height(STATUS_BAR_HEIGHT)
                 .then(
-                    if (glass)
-                        Modifier.clip(shape)
-                            .backgroundMaterial(true, PANEL_MATERIAL)
-                            .background(PANEL_SURFACE)
-                            .background(PANEL_SHEEN)
-                            .border(1.dp, PANEL_EDGE, shape)
-                    else Modifier
+                    if (glass) Modifier.panelGlass() else Modifier
                 )
                 .padding(horizontal = STATUS_BAR_PADDING_H),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
-}
-
-/**
- * The panels' glass baked into a bitmap, [width] × [height] pixels with [radius]-pixel corners, for
- * a 3D plate that must look like a panel: the [PANEL_SURFACE] gradient (opaque — a plate has no
- * backdrop to see through), the [PANEL_SHEEN] across its top and the [PANEL_EDGE] line round it.
- * Used where 3D content stands on a panel: a 2D panel behind 3D shows a light fringe round the 3D
- * edges, a 3D plate does not (LivesHearts.kt).
- */
-internal fun glassPlateBitmap(width: Int, height: Int, radius: Float): Bitmap {
-    val pixels = IntArray(width * height)
-    val edgeWidth = height / STATUS_BAR_HEIGHT.value // 1 dp, in pixels.
-    for (y in 0 until height) {
-        val t = (y + 0.5f) / height
-        val surface = lerp(PANEL_SURFACE_TOP, PANEL_SURFACE_BOTTOM, t)
-        val sheen =
-            when {
-                t < PANEL_SHEEN_MID -> PANEL_SHEEN_TOP_ALPHA + (PANEL_SHEEN_MID_ALPHA - PANEL_SHEEN_TOP_ALPHA) * t / PANEL_SHEEN_MID
-                t < PANEL_SHEEN_END -> PANEL_SHEEN_MID_ALPHA * (1f - (t - PANEL_SHEEN_MID) / (PANEL_SHEEN_END - PANEL_SHEEN_MID))
-                else -> 0f
-            }
-        val edgeAlpha = PANEL_EDGE_TOP_ALPHA + (PANEL_EDGE_BOTTOM_ALPHA - PANEL_EDGE_TOP_ALPHA) * t
-        for (x in 0 until width) {
-            // Distance inside the rounded rectangle's outline, in pixels.
-            val qx = maxOf(abs(x + 0.5f - width / 2f) - (width / 2f - radius), 0f)
-            val qy = maxOf(abs(y + 0.5f - height / 2f) - (height / 2f - radius), 0f)
-            val inside = radius - sqrt(qx * qx + qy * qy)
-            val edge = edgeAlpha * (1f - ((inside - edgeWidth) / edgeWidth).coerceIn(0f, 1f))
-            val white = (sheen + edge).coerceIn(0f, 1f)
-            val r = surface.red + (1f - surface.red) * white
-            val g = surface.green + (1f - surface.green) * white
-            val b = surface.blue + (1f - surface.blue) * white
-            pixels[y * width + x] =
-                (0xFF shl 24) or ((r * 255).roundToInt() shl 16) or ((g * 255).roundToInt() shl 8) or (b * 255).roundToInt()
-        }
-    }
-    return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
 }
 
 /** The thin vertical rule between two sections of a [StatusBar]. */
@@ -641,10 +588,39 @@ internal fun StatusBestScore(label: String, value: Int) =
  * white — or, with [highlight], the score green — in tabular figures.
  */
 @Composable
-private fun StatusStat(label: String, value: String, width: Dp, highlight: Boolean) {
+private fun StatusStat(label: String, value: String, width: Dp, highlight: Boolean) =
+    StatusSection(label, value, if (highlight) STATUS_SCORE_COLOR else STATUS_VALUE_COLOR, Modifier.width(width))
+
+/**
+ * The collection bar (Collector mode), in place of the score and lives bars and as wide as both
+ * together ([width]): how many capitals are collected, then how many of them are gold.
+ */
+@Composable
+internal fun CollectionBar(width: Dp, content: @Composable RowScope.() -> Unit) =
+    StatusBar(width = width, content = content)
+
+/** The collection bar's first half: "COLLECTED 37 / 230", in the score green. */
+@Composable
+internal fun RowScope.StatusCollected(label: String, value: String) =
+    StatusSection(label, value, STATUS_SCORE_COLOR, Modifier.weight(1f))
+
+/** The collection bar's second half: "GOLD 5", in gold. */
+@Composable
+internal fun RowScope.StatusGold(label: String, value: Int) =
+    StatusSection(label, value.toString(), COLLECTION_GOLD_COLOR, Modifier.weight(1f))
+
+/**
+ * How far the "collected" section's centre sits from the centre of a [CollectionBar] [width] wide
+ * (negative: to the left) — where a collected capital's "+1" lands.
+ */
+internal fun collectedSectionCenterX(width: Dp): Dp =
+    -width / 2 + STATUS_BAR_PADDING_H + (width - STATUS_BAR_PADDING_H * 2 - 1.dp) / 4
+
+@Composable
+private fun StatusSection(label: String, value: String, valueColor: Color, modifier: Modifier) {
     val style = statusTextStyle()
     Row(
-        modifier = Modifier.width(width),
+        modifier = modifier,
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -654,7 +630,7 @@ private fun StatusStat(label: String, value: String, width: Dp, highlight: Boole
             maxLines = 1,
             softWrap = false,
             style = style.copy(fontWeight = FontWeight.Bold, color = Color.Unspecified),
-            color = if (highlight) STATUS_SCORE_COLOR else STATUS_VALUE_COLOR,
+            color = valueColor,
         )
     }
 }
@@ -708,7 +684,7 @@ internal fun StatusLives(label: String, lives: Int, maxLives: Int, heartsIn3D: B
 /**
  * The main call-to-action ("PLAY", "NEXT CAPITAL"). Every tappable thing follows this
  * interaction recipe — z offset for depth, clip first, hover before click, press glow and haptics —
- * here on a blue gradient instead of glass, so it reads as the main action.
+ * here in the 3D title's cyan, so it reads as the main action.
  */
 @Composable
 internal fun PrimaryButton(
@@ -721,43 +697,37 @@ internal fun PrimaryButton(
         label = label,
         onClick = onClick,
         modifier = Modifier.width(if (large) PRIMARY_BUTTON_LARGE_WIDTH else PRIMARY_BUTTON_WIDTH),
-        background = Brush.linearGradient(PRIMARY_BUTTON_GRADIENT),
-        textColor = PRIMARY_BUTTON_TEXT_COLOR,
+        look = ButtonLook.Primary,
         large = large,
         enabled = enabled,
     )
 
 /**
  * The one interaction recipe behind every text button: [modifier] sizes it, then z offset for depth,
- * clip first, its colour with the [BUTTON_GLOSS] over it, an outline ([border], or the lit
- * [BUTTON_EDGE]), hover before click, press glow and haptics.
+ * its glass in one of the [ButtonLook]s ([buttonGlass], which clips first), hover before click, press glow and haptics.
  */
 @Composable
 private fun ActionButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier,
-    background: Brush,
-    textColor: Color,
-    border: Color? = null,
+    look: ButtonLook,
     large: Boolean = false,
     enabled: Boolean = true,
     // The language the label is written in, when it is not the interface's: its own font.
     labelLanguage: AppLanguage? = null,
     verticalPadding: Dp = if (large) 28.dp else 22.dp,
+    // A label that is a symbol rather than a word (the step buttons' − / +) is drawn larger.
+    symbolSize: TextUnit = TextUnit.Unspecified,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(PRIMARY_BUTTON_CORNER_RADIUS)
     Box(
         modifier =
             modifier
                 .offset(z = FLOATING_CARD_Z_OFFSET)
                 // Disabled: dimmed, with no hover highlight and no click.
                 .alpha(if (enabled) 1f else DISABLED_ALPHA)
-                .clip(shape)
-                .background(background)
-                .background(BUTTON_GLOSS)
-                .then(if (border != null) Modifier.border(1.dp, border, shape) else Modifier.border(1.dp, BUTTON_EDGE, shape))
+                .buttonGlass(look, PRIMARY_BUTTON_CORNER_RADIUS)
                 .then(if (enabled) Modifier.spatialHoverEffect() else Modifier)
                 .clickable(
                     interactionSource = interactionSource,
@@ -778,8 +748,8 @@ private fun ActionButton(
                     letterSpacing =
                         tracking(if (large) 3.sp else 2.sp, labelLanguage ?: LocalAppLanguage.current),
                     fontFamily = labelLanguage?.fontFamily ?: PicoTheme.typography.titleMedium.fontFamily,
-                ),
-            color = textColor,
+                ).let { if (symbolSize.isSpecified) it.copy(fontSize = symbolSize, lineHeight = symbolSize) else it },
+            color = BUTTON_TEXT_COLOR,
             textAlign = TextAlign.Center,
         )
     }
@@ -788,14 +758,6 @@ private fun ActionButton(
 // ---------------------------------------------------------------------------------------------
 // Confirmation (leave experience)
 // ---------------------------------------------------------------------------------------------
-
-/** The quiet choice of a confirmation: the info panel's navy, outlined, backing out. */
-internal val SECONDARY_BUTTON_BACKDROP = INFO_PANEL_BACKDROP
-internal val SECONDARY_BUTTON_TEXT_COLOR = Color.White
-
-/** The confirming choice when it ends something — leaving — in the hearts' red. */
-internal val DANGER_BUTTON_COLOR = LIFE_FULL_COLOR
-internal val DANGER_BUTTON_TEXT_COLOR = Color.White
 
 private val CONFIRM_BUTTON_GAP = 16.dp
 
@@ -812,7 +774,8 @@ internal fun ConfirmTitle(text: String) {
 
 /**
  * The two answers at the bottom of a confirmation, side by side and equally wide: backing out on the
- * left, the destructive choice on the right in red.
+ * left, the confirming choice on the right — in red when it ends or erases something
+ * ([destructive]), otherwise in the [PrimaryButton]'s blue.
  */
 @Composable
 internal fun ConfirmActions(
@@ -820,6 +783,11 @@ internal fun ConfirmActions(
     onCancel: () -> Unit,
     confirmLabel: String,
     onConfirm: () -> Unit,
+    destructive: Boolean = true,
+    // A third answer between the two, in red, that goes ahead while giving something up ("Don't
+    // save"); the confirming one is then the blue, keeping one.
+    discardLabel: String? = null,
+    onDiscard: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
@@ -829,19 +797,93 @@ internal fun ConfirmActions(
             label = cancelLabel,
             onClick = onCancel,
             modifier = Modifier.weight(1f),
-            background = SolidColor(SECONDARY_BUTTON_BACKDROP),
-            textColor = SECONDARY_BUTTON_TEXT_COLOR,
-            border = PROMPT_PANEL_BORDER,
+            look = ButtonLook.Secondary,
         )
+        if (discardLabel != null) {
+            ActionButton(
+                label = discardLabel,
+                onClick = onDiscard,
+                modifier = Modifier.weight(1f),
+                look = ButtonLook.Danger,
+            )
+        }
+        val red = destructive && discardLabel == null
         ActionButton(
             label = confirmLabel,
             onClick = onConfirm,
             modifier = Modifier.weight(1f),
-            background = SolidColor(DANGER_BUTTON_COLOR),
-            textColor = DANGER_BUTTON_TEXT_COLOR,
+            look = if (red) ButtonLook.Danger else ButtonLook.Primary,
         )
     }
 }
+
+/** A [DialogPanel] wide enough for three [ConfirmActions] side by side. */
+@Composable
+internal fun WideConfirmPanel(content: @Composable ColumnScope.() -> Unit) =
+    PromptColumn(WIDE_CONFIRM_PANEL_WIDTH, content, DIALOG_PANEL_PADDING)
+
+private val WIDE_CONFIRM_PANEL_WIDTH = 780.dp
+
+// ---------------------------------------------------------------------------------------------
+// Intro
+// ---------------------------------------------------------------------------------------------
+
+/** The intro's choices under the 3D title, side by side: one large [PrimaryButton] per game mode. */
+@Composable
+internal fun IntroButtons(content: @Composable RowScope.() -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(INTRO_BUTTON_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+private val INTRO_BUTTON_GAP = 28.dp
+
+// ---------------------------------------------------------------------------------------------
+// Collection (Collector mode)
+// ---------------------------------------------------------------------------------------------
+
+/** The rows of a collection's progress, one per continent, in a [DialogPanel]. */
+@Composable
+internal fun CollectionRows(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        content = content,
+    )
+}
+
+/**
+ * One continent's progress: its name and "12 / 52" on one line, and beneath a bar filled for what is
+ * collected — the gold ones first, in gold, then the rest in the score green.
+ */
+@Composable
+internal fun CollectionRow(label: String, value: String, found: Int, gold: Int, total: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            SettingLabel(label, Modifier.weight(1f))
+            Text(
+                text = value,
+                style = settingLabelStyle().copy(fontWeight = FontWeight.Bold, fontFeatureSettings = TABULAR_FIGURES),
+                color = STATUS_VALUE_COLOR,
+            )
+        }
+        val shape = RoundedCornerShape(COLLECTION_BAR_HEIGHT / 2)
+        Row(
+            modifier =
+                Modifier.fillMaxWidth().height(COLLECTION_BAR_HEIGHT).clip(shape).background(COLLECTION_TRACK_COLOR)
+        ) {
+            val share = { n: Int -> if (total > 0) n.toFloat() / total else 0f }
+            if (gold > 0) Box(Modifier.fillMaxHeight().weight(share(gold)).background(COLLECTION_GOLD_COLOR))
+            if (found > gold) Box(Modifier.fillMaxHeight().weight(share(found - gold)).background(STATUS_SCORE_COLOR))
+            if (found < total) Spacer(Modifier.weight(share(total - found)))
+        }
+    }
+}
+
+private val COLLECTION_BAR_HEIGHT = 8.dp
+private val COLLECTION_TRACK_COLOR = Color.White.copy(alpha = 0.12f)
 
 // ---------------------------------------------------------------------------------------------
 // Choices (settings)
@@ -928,7 +970,57 @@ internal fun PanelSlider(
     }
 }
 
-/** [VolumeSlider] and [PanelSlider]: a label and its value on one line, SpatialUI's [Slider] beneath. */
+/**
+ * A [VolumeSlider]-like control that also moves one step at a time: a [StepButton] "−" before the
+ * slider and a "+" after it. A null [onStepDown] / [onStepUp] disables that button (at the end of
+ * the range). [onValueChangeFinished] fires once the slider is let go.
+ */
+@Composable
+internal fun SteppedSlider(
+    label: String,
+    valueText: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    onStepDown: (() -> Unit)?,
+    onStepUp: (() -> Unit)?,
+) {
+    LabeledSlider(label, valueText, value, valueRange, onValueChange, onValueChangeFinished) { slider ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(STEP_BUTTON_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StepButton("−", onStepDown)
+            Box(Modifier.weight(1f)) { slider() }
+            StepButton("+", onStepUp)
+        }
+    }
+}
+
+/** A small square-ish button beside a [SteppedSlider]: the secondary look, [PrimaryButton]'s recipe. */
+@Composable
+private fun StepButton(label: String, onClick: (() -> Unit)?) =
+    ActionButton(
+        label = label,
+        onClick = { onClick?.invoke() },
+        modifier = Modifier.width(STEP_BUTTON_WIDTH),
+        look = ButtonLook.Secondary,
+        enabled = onClick != null,
+        verticalPadding = STEP_BUTTON_VERTICAL_PADDING,
+        symbolSize = STEP_BUTTON_SYMBOL_SIZE,
+    )
+
+private val STEP_BUTTON_WIDTH = 64.dp
+private val STEP_BUTTON_SYMBOL_SIZE = 26.sp
+private val STEP_BUTTON_GAP = 14.dp
+private val STEP_BUTTON_VERTICAL_PADDING = 4.dp
+
+/**
+ * [VolumeSlider], [PanelSlider] and [SteppedSlider]: a label and its value on one line, SpatialUI's
+ * [Slider] beneath — laid out by [sliderRow], which may set things beside it.
+ */
 @Composable
 private fun LabeledSlider(
     label: String,
@@ -937,6 +1029,7 @@ private fun LabeledSlider(
     valueRange: ClosedFloatingPointRange<Float>,
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
+    sliderRow: @Composable (slider: @Composable () -> Unit) -> Unit = { it() },
 ) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -953,31 +1046,33 @@ private fun LabeledSlider(
                 )
             }
         }
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            onValueChangeFinished = onValueChangeFinished,
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-                SliderDefaults.sliderColors(
-                    progressColor = SLIDER_PROGRESS_COLOR,
-                    progressHighColor = SLIDER_PROGRESS_HOVER_COLOR,
-                ),
-        )
+        sliderRow {
+            Slider(
+                value = value,
+                onValueChange = onValueChange,
+                valueRange = valueRange,
+                onValueChangeFinished = onValueChangeFinished,
+                modifier = Modifier.fillMaxWidth(),
+                colors =
+                    SliderDefaults.sliderColors(
+                        progressColor = SLIDER_PROGRESS_COLOR,
+                        progressHighColor = SLIDER_PROGRESS_HOVER_COLOR,
+                    ),
+            )
+        }
     }
 }
 
 /**
- * The filled part of every slider, left of the thumb: the light end of [PRIMARY_BUTTON_GRADIENT],
- * the buttons' sky blue. A touch lighter while hovered, as SpatialUI's own slider does.
+ * The filled part of every slider, left of the thumb: the buttons' cyan, the 3D
+ * title's. A touch lighter while hovered, as SpatialUI's own slider does.
  */
-private val SLIDER_PROGRESS_COLOR = PRIMARY_BUTTON_GRADIENT.last()
+private val SLIDER_PROGRESS_COLOR = Color(0xFF45BCCD)
 private val SLIDER_PROGRESS_HOVER_COLOR = lerp(SLIDER_PROGRESS_COLOR, Color.White, 0.25f)
 
 /**
- * One option of [ChoiceButtons]: the [PrimaryButton]'s gradient while [selected], the quiet
- * outlined navy otherwise. [labelLanguage] draws a label written in another language than the
+ * One option of [ChoiceButtons]: the [PrimaryButton]'s look while [selected], the quiet
+ * navy otherwise. [labelLanguage] draws a label written in another language than the
  * interface's — a language's own name — in that language's font.
  */
 @Composable
@@ -991,10 +1086,7 @@ internal fun RowScope.ChoiceButton(
         label = label,
         onClick = onClick,
         modifier = Modifier.weight(1f),
-        background =
-            if (selected) Brush.linearGradient(PRIMARY_BUTTON_GRADIENT) else SolidColor(SECONDARY_BUTTON_BACKDROP),
-        textColor = if (selected) PRIMARY_BUTTON_TEXT_COLOR else SECONDARY_BUTTON_TEXT_COLOR,
-        border = if (selected) null else PROMPT_PANEL_BORDER,
+        look = if (selected) ButtonLook.Primary else ButtonLook.Secondary,
         labelLanguage = labelLanguage,
         verticalPadding = CHOICE_BUTTON_VERTICAL_PADDING,
     )
@@ -1010,18 +1102,17 @@ internal fun PanelCloseButton(label: String, onClick: () -> Unit) {
 
 /**
  * A lesser action at the bottom of a panel, above its [PanelCloseButton]: the [PrimaryButton]'s
- * size and recipe in the secondary colours, outlined like the panel.
+ * size and recipe in the secondary look.
  */
 @Composable
-internal fun PanelSecondaryButton(label: String, onClick: () -> Unit) {
+internal fun PanelSecondaryButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
     Box(modifier = Modifier.padding(top = 20.dp)) {
         ActionButton(
             label = label,
             onClick = onClick,
             modifier = Modifier.width(PRIMARY_BUTTON_WIDTH),
-            background = SolidColor(SECONDARY_BUTTON_BACKDROP),
-            textColor = SECONDARY_BUTTON_TEXT_COLOR,
-            border = PROMPT_PANEL_BORDER,
+            look = ButtonLook.Secondary,
+            enabled = enabled,
         )
     }
 }
@@ -1031,13 +1122,13 @@ internal fun PanelSecondaryButton(label: String, onClick: () -> Unit) {
 // ---------------------------------------------------------------------------------------------
 
 /** Diameter of a [FloatingIconButton]. The move bar itself is 3D, in [MOVE_BAR_COLOR]. */
-private val FLOATING_BUTTON_SIZE = 80.dp
+internal val FLOATING_BUTTON_SIZE = 80.dp
 private val FLOATING_BUTTON_GAP = 10.dp
 private val FLOATING_ICON_SIZE = 36.dp
 internal val FLOATING_ICON_COLOR = STATUS_VALUE_COLOR
 
-/** The full width of a pair of [FloatingIconButton]s in [FloatingButtons]. */
-internal val FLOATING_BUTTONS_WIDTH = FLOATING_BUTTON_SIZE * 2 + FLOATING_BUTTON_GAP
+/** The full width of the three [FloatingIconButton]s right of the move bar (menu, settings, leave). */
+internal val FLOATING_BUTTONS_WIDTH = FLOATING_BUTTON_SIZE * 3 + FLOATING_BUTTON_GAP * 2
 
 /** [FloatingIconButton]s side by side, with nothing behind them: each floats on its own. */
 @Composable
@@ -1050,8 +1141,8 @@ internal fun FloatingButtons(content: @Composable RowScope.() -> Unit) {
 }
 
 /**
- * A free-floating round glass button — the glass recipe on a circle (clip → material → tint →
- * outline), then [PrimaryButton]'s interaction recipe. [icon] is a white vector drawable, tinted here.
+ * A free-floating round button — the panels' glass on a circle, then [PrimaryButton]'s
+ * interaction recipe. [icon] is a white vector drawable, tinted here.
  */
 @Composable
 internal fun FloatingIconButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
@@ -1060,11 +1151,7 @@ internal fun FloatingIconButton(@DrawableRes icon: Int, description: String, onC
         modifier =
             Modifier.size(FLOATING_BUTTON_SIZE)
                 .offset(z = FLOATING_CARD_Z_OFFSET)
-                .clip(CircleShape)
-                .backgroundMaterial(true, PANEL_MATERIAL)
-                .background(PANEL_SURFACE)
-                .background(PANEL_SHEEN)
-                .border(1.dp, PANEL_EDGE, CircleShape)
+                .panelGlass(corner = FLOATING_BUTTON_SIZE / 2, small = true)
                 .spatialHoverEffect()
                 .clickable(
                     interactionSource = interactionSource,
@@ -1181,10 +1268,10 @@ internal fun LifeGainedBadge(text: String, onWidth: (Dp) -> Unit) {
 
 /**
  * A streak being celebrated ("5 IN A ROW!"), in yellow, well smaller than the numbers, drawn from
- * the left of [STREAK_BADGE_WIDTH]; [alpha] fades it out.
+ * the left of [STREAK_BADGE_WIDTH]. Its fade is the panel's motion, not drawn here.
  */
 @Composable
-internal fun StreakBadge(text: String, alpha: Float) {
+internal fun StreakBadge(text: String) {
     // The room is the same on every side, so the text box stays centred where the scene expects it.
     Box(Modifier.padding(BADGE_SHADOW_ROOM)) {
         Box(Modifier.width(STREAK_BADGE_WIDTH), contentAlignment = Alignment.CenterStart) {
@@ -1196,7 +1283,6 @@ internal fun StreakBadge(text: String, alpha: Float) {
                         shadow = TITLE_TEXT_SHADOW,
                     ),
                 color = STREAK_COLOR,
-                modifier = Modifier.alpha(alpha),
             )
         }
     }
@@ -1265,11 +1351,14 @@ internal fun PanelHint(text: String) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// First-game tips
+// First-use tips
 // ---------------------------------------------------------------------------------------------
 
-/** Where a [TipSign]'s arrow points: nowhere, left (the globe, from its right) or down (the prompt). */
-internal enum class TipPointer { None, Left, Down }
+/** Where a [TipSign]'s arrow points: nowhere, or left (the globe, from its right). */
+internal enum class TipPointer { None, Left }
+
+/** Between a tip's text and its confirm button. */
+private val TIP_CONFIRM_GAP = 20.dp
 
 /** Width of a [TipSign]'s card, arrow not included. */
 internal val TIP_SIGN_WIDTH = 440.dp
@@ -1295,9 +1384,16 @@ private val TIP_ARROW_GAP = 14.dp
  * A blinking sign that walks the player through their first game: a dark card with [text], its
  * light-blue outline (and a touch of its backdrop) pulsing, and an arrow towards [pointer] that blinks
  * and nudges the same way. The card follows the panel recipe (clip → material → tint → padding).
+ * With [confirmLabel], a tip that asks nothing of the globe ends on a button the player presses
+ * once they have read it.
  */
 @Composable
-internal fun TipSign(text: String, pointer: TipPointer) {
+internal fun TipSign(
+    text: String,
+    pointer: TipPointer,
+    confirmLabel: String? = null,
+    onConfirm: () -> Unit = {},
+) {
     val blink = rememberInfiniteTransition(label = "tip blink")
     val glow by
         blink.animateFloat(
@@ -1310,29 +1406,32 @@ internal fun TipSign(text: String, pointer: TipPointer) {
                 ),
             label = "glow",
         )
-    val shape = RoundedCornerShape(PANEL_CORNER_RADIUS)
     val card: @Composable () -> Unit = {
-        Text(
-            text = text,
-            style = PicoTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            color = STATUS_VALUE_COLOR,
-            textAlign = TextAlign.Center,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(TIP_CONFIRM_GAP),
             modifier =
                 Modifier.width(TIP_SIGN_WIDTH)
-                    .clip(shape)
-                    .backgroundMaterial(true, PANEL_MATERIAL)
-                    .background(
-                        lerp(PROMPT_PANEL_BACKDROP, TIP_COLOR, TIP_BACKDROP_FLASH * glow).copy(alpha = 0.92f)
+                    .panelGlass(
+                        tint = lerp(PROMPT_PANEL_BACKDROP, TIP_COLOR, TIP_BACKDROP_FLASH * glow).copy(alpha = 0.92f),
+                        edge = lerp(PROMPT_PANEL_BORDER, TIP_COLOR, glow),
+                        edgeWidth = TIP_BORDER_WIDTH,
                     )
-                    .background(PANEL_SHEEN)
-                    .border(TIP_BORDER_WIDTH, lerp(PROMPT_PANEL_BORDER, TIP_COLOR, glow), shape)
                     .padding(horizontal = 28.dp, vertical = 24.dp),
-        )
+        ) {
+            Text(
+                text = text,
+                style = PicoTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = STATUS_VALUE_COLOR,
+                textAlign = TextAlign.Center,
+            )
+            if (confirmLabel != null) PrimaryButton(label = confirmLabel, onClick = onConfirm)
+        }
     }
     val density = LocalDensity.current
     val arrow: @Composable () -> Unit = {
         Text(
-            text = if (pointer == TipPointer.Left) "←" else "↓",
+            text = "←",
             style = PicoTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
             color = TIP_COLOR,
             modifier =
@@ -1340,7 +1439,7 @@ internal fun TipSign(text: String, pointer: TipPointer) {
                     alpha = glow
                     // Bright and nudged forward together, so it reads as pointing.
                     val nudge = with(density) { TIP_ARROW_NUDGE.toPx() } * glow
-                    if (pointer == TipPointer.Left) translationX = -nudge else translationY = nudge
+                    translationX = -nudge
                 },
         )
     }
@@ -1355,15 +1454,6 @@ internal fun TipSign(text: String, pointer: TipPointer) {
             ) {
                 arrow()
                 card()
-            }
-        TipPointer.Down ->
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(TIP_ARROW_GAP),
-                modifier = Modifier.padding(bottom = TIP_ARROW_NUDGE),
-            ) {
-                card()
-                arrow()
             }
     }
 }
@@ -1392,15 +1482,14 @@ internal fun ResultCard(
     kind: ResultKind,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(PANEL_CORNER_RADIUS)
     Column(
         modifier =
             Modifier.width(RESULT_PANEL_WIDTH)
-                .clip(shape)
-                .backgroundMaterial(true, PANEL_MATERIAL)
-                .background(kind.backdrop.copy(alpha = 0.85f))
-                .background(PANEL_SHEEN)
-                .border(RESULT_BORDER_WIDTH, kind.accent, shape)
+                .panelGlass(
+                    tint = kind.backdrop.copy(alpha = 0.85f),
+                    edge = kind.accent,
+                    edgeWidth = RESULT_BORDER_WIDTH,
+                )
                 .padding(24.dp, 30.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

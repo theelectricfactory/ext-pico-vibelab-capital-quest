@@ -22,24 +22,43 @@ internal interface Strings {
 
     // Intro
     val play: String
+    val classicMode: String
+    val collectorMode: String
 
-    // First-game tips, one at a time over the first two capitals
+    // The tips of the app's first use, one at a time over the first two capitals
     val tipWelcome: String get() = "Welcome to $gameName!"
-    val tipCapital: String
+    val tipConfirm: String
     val tipSpin: String
     val tipGuess: String
     val tipPinch: String
 
     // Prompt
     val findTheCapital: String
-    val howToAnswer: String
+    /** "Easy": a difficulty's name, as the Collector's prompt shows it. */
+    fun difficultyName(difficulty: Difficulty): String
     /** "Easy · 8 pts": the capital's difficulty and what a hit on it scores. */
-    fun difficulty(difficulty: Difficulty, points: Int): String
+    fun difficulty(difficulty: Difficulty, points: Int): String = "${difficultyName(difficulty)} · ${points(points)}"
 
     // Score bar
     val scoreLabel: String
     val bestScoreLabel: String
     val livesLabel: String
+
+    // Collection (Collector mode)
+    val collectedLabel: String
+    val goldLabel: String
+    val collection: String
+    val collectionHowTo: String
+    /** "12 / 52": capitals collected out of all there are. */
+    fun collectedOf(found: Int, total: Int): String = "$found / $total"
+    fun goldCount(count: Int): String
+    val collectionComplete: String
+    val newCollection: String
+    val newCollectionTitle: String
+    /** Asked before a new collection: what it erases. */
+    fun newCollectionWarning(count: Int): String
+    val keepCollection: String
+    val eraseCollection: String
 
     // Result
     val hit: String
@@ -54,21 +73,20 @@ internal interface Strings {
     // Floating badges
     fun streak(count: Int, hard: Boolean): String
 
-    // Help
-    val help: String
+    // Settings: the globe
     val countryBorders: String
     val clouds: String
     val detectionArea: String
     fun kilometres(km: Int): String
-    val stuck: String
     val hint: String
     val continentNames: String
 
     // Clues
     /** The button that opens the next clue, and what it costs: [cost] points off the score. */
     fun showClue(cost: Int): String
+    /** The Collector's clue button: the first clue costs the capital its gold, the rest nothing. */
+    fun showClueInCollector(costsGold: Boolean): String
     val noMoreClues: String
-    val continentClue: String
     val regionClue: String
     val countryClue: String
     /** A clue not opened yet. */
@@ -97,8 +115,35 @@ internal interface Strings {
     val done: String
     val leaveExperience: String
     val leaveTitle: String
+    val menu: String
+    val menuTitle: String
+    /** "Save & go to menu": going back to the menu, keeping the game for "Continue". */
+    val saveAndMenu: String
     val stay: String
     val leave: String
+
+    // Saving a game on the way out, and picking it up on the intro
+    /** Under [leaveTitle] while a game is in progress: the choice to keep it. */
+    val leaveSaveQuestion: String
+    /** …in Collector, where the collection is kept whatever the answer. */
+    val leaveSaveQuestionCollector: String
+    val dontSave: String
+    val saveAndLeave: String
+    /** The intro's first button while a saved game waits: "Continue". */
+    val continueGame: String
+    val newGameTitle: String
+    val newGameWarning: String
+    val keepSavedGame: String
+    val startNewGame: String
+
+    // The capital's article, in the browser: Wikipedia (Baidu Baike in Chinese)
+    /** The card's button that opens it. */
+    val moreInfo: String
+    val openArticleTitle: String
+    /** Under [openArticleTitle]: why it is a question at all. */
+    val openArticleWarning: String
+    val saveAndOpen: String
+    val openWithoutSaving: String
 }
 
 /** The name each language goes by, in itself — the same whatever the interface is in. */
@@ -113,21 +158,38 @@ private fun Int.withThousands() = "%,d".format(Locale.US, this)
 
 internal object EnglishStrings : Strings {
     override val play = "Play"
+    override val classicMode = "Classic"
+    override val collectorMode = "Collector"
 
-    override val tipCapital = "A world capital will appear in the panel below"
-    override val tipSpin = "Spin the globe to find the right country"
-    override val tipGuess = "Click on the globe to place your guess"
+    override val tipConfirm = "Got it"
+    override val tipSpin = "Drag the globe to spin it"
+    override val tipGuess = "Find the capital below: click on the globe where you think it is"
     override val tipPinch = "Pinch with both hands to zoom the globe in or out"
 
     override val findTheCapital = "Find the capital"
-    override val howToAnswer = "Click anywhere on the globe to place your guess →"
 
-    override fun difficulty(difficulty: Difficulty, points: Int) =
-        "${difficulty.name} · ${points(points)}"
+    override fun difficultyName(difficulty: Difficulty) = difficulty.name
 
     override val scoreLabel = "Score:"
     override val bestScoreLabel = "Best score:"
     override val livesLabel = "Lives:"
+
+    override val collectedLabel = "Collected:"
+    override val goldLabel = "Gold:"
+    override val collection = "Your collection"
+    override val collectionHowTo = "Hit a capital to collect it. Hit it without a clue and it's gold."
+
+    override fun goldCount(count: Int) = "$count gold"
+
+    override val collectionComplete = "Collection complete!"
+    override val newCollection = "New collection"
+    override val newCollectionTitle = "Start a new collection?"
+
+    override fun newCollectionWarning(count: Int) =
+        "This erases all $count capitals you collected, gold ones included."
+
+    override val keepCollection = "Keep"
+    override val eraseCollection = "Erase"
 
     override val hit = "HIT!"
     override val miss = "MISS"
@@ -154,20 +216,19 @@ internal object EnglishStrings : Strings {
     override fun streak(count: Int, hard: Boolean) =
         if (hard) "$count HARD IN A ROW!" else "$count IN A ROW!"
 
-    override val help = "Help"
     override val countryBorders = "Country borders"
     override val clouds = "Clouds"
     override val detectionArea = "Hit radius"
 
     override fun kilometres(km: Int) = "${km.withThousands()} km"
 
-    override val stuck = "Stuck?"
     override val hint = "Hint"
     override val continentNames = "Continent names"
 
     override fun showClue(cost: Int) = "💡 Show clue · −${points(cost)}"
+
+    override fun showClueInCollector(costsGold: Boolean) = if (costsGold) "💡 Show clue · no gold" else "💡 Show clue"
     override val noMoreClues = "No more clues"
-    override val continentClue = "Continent"
     override val regionClue = "Region"
     override val countryClue = "Country"
     override val clueHidden = "?"
@@ -233,35 +294,69 @@ internal object EnglishStrings : Strings {
     override val done = "Done"
     override val leaveExperience = "Leave experience"
     override val leaveTitle = "Leave $gameName?"
+    override val menu = "Menu"
+    override val menuTitle = "Back to the menu?"
+    override val saveAndMenu = "Save & go to menu"
     override val stay = "Stay"
     override val leave = "Leave"
+
+    override val leaveSaveQuestion = "Save this game to pick it up next time?"
+    override val leaveSaveQuestionCollector =
+        "Your collection is always kept. Save this round too, to pick it up next time?"
+    override val dontSave = "Don't save"
+    override val saveAndLeave = "Save & leave"
+    override val continueGame = "Continue"
+    override val newGameTitle = "Start a new game?"
+    override val newGameWarning = "Your saved game will be lost."
+    override val keepSavedGame = "Keep it"
+    override val startNewGame = "Start new"
+
+    override val moreInfo = "More info"
+    override val openArticleTitle = "Open Wikipedia?"
+    override val openArticleWarning = "It opens in the browser, outside the game, so $gameName will close."
+    override val saveAndOpen = "Save & open"
+    override val openWithoutSaving = "Open"
 }
 
 internal object ChineseStrings : Strings {
     override val play = "开始游戏"
+    override val classicMode = "经典模式"
+    override val collectorMode = "收藏模式"
 
     override val tipWelcome = "欢迎来到 $gameName！"
-    override val tipCapital = "下方面板会显示一个世界首都"
-    override val tipSpin = "转动地球，找到对应的国家"
-    override val tipGuess = "点击地球，标出你的答案"
+    override val tipConfirm = "知道了"
+    override val tipSpin = "拖动地球，让它转起来"
+    override val tipGuess = "找出下方的首都：点击地球上你认为它所在的位置"
     override val tipPinch = "用双手捏合，放大或缩小地球"
 
     override val findTheCapital = "寻找首都"
-    override val howToAnswer = "点击地球上的任意位置作答 →"
 
-    override fun difficulty(difficulty: Difficulty, points: Int): String {
-        val name =
-            when (difficulty) {
-                Difficulty.Easy -> "简单"
-                Difficulty.Medium -> "中等"
-                Difficulty.Hard -> "困难"
-            }
-        return "$name · ${points(points)}"
-    }
+    override fun difficultyName(difficulty: Difficulty) =
+        when (difficulty) {
+            Difficulty.Easy -> "简单"
+            Difficulty.Medium -> "中等"
+            Difficulty.Hard -> "困难"
+        }
 
     override val scoreLabel = "得分："
     override val bestScoreLabel = "最高分："
     override val livesLabel = "生命："
+
+    override val collectedLabel = "已收集："
+    override val goldLabel = "金色："
+    override val collection = "你的收藏"
+    override val collectionHowTo = "命中首都即可收入收藏。不用线索命中，就是金色。"
+
+    override fun goldCount(count: Int) = "金色 $count 个"
+
+    override val collectionComplete = "收藏全部完成！"
+    override val newCollection = "重新收藏"
+    override val newCollectionTitle = "重新开始收藏？"
+
+    override fun newCollectionWarning(count: Int) = "这会清除你收藏的全部 $count 个首都，包括金色的。"
+
+    override val keepCollection = "保留"
+    override val eraseCollection = "清除"
 
     override val hit = "命中！"
     override val miss = "未命中"
@@ -286,20 +381,19 @@ internal object ChineseStrings : Strings {
 
     override fun streak(count: Int, hard: Boolean) = if (hard) "困难题${count}连中！" else "${count}连中！"
 
-    override val help = "帮助"
     override val countryBorders = "国界线"
     override val clouds = "云层"
     override val detectionArea = "命中范围"
 
     override fun kilometres(km: Int) = "${km.withThousands()} 公里"
 
-    override val stuck = "卡住了？"
     override val hint = "提示"
     override val continentNames = "大洲名称"
 
     override fun showClue(cost: Int) = "💡 显示线索 · −${points(cost)}"
+
+    override fun showClueInCollector(costsGold: Boolean) = if (costsGold) "💡 显示线索 · 失去金色" else "💡 显示线索"
     override val noMoreClues = "没有更多线索"
-    override val continentClue = "大洲"
     override val regionClue = "地区"
     override val countryClue = "国家"
     override val clueHidden = "？"
@@ -365,6 +459,25 @@ internal object ChineseStrings : Strings {
     override val done = "完成"
     override val leaveExperience = "离开体验"
     override val leaveTitle = "要离开 $gameName 吗？"
+    override val menu = "菜单"
+    override val menuTitle = "返回菜单？"
+    override val saveAndMenu = "保存并返回菜单"
     override val stay = "留下"
     override val leave = "离开"
+
+    override val leaveSaveQuestion = "要保存本局游戏，下次继续吗？"
+    override val leaveSaveQuestionCollector = "你的收藏会一直保留。要保存这一轮，下次继续吗？"
+    override val dontSave = "不保存"
+    override val saveAndLeave = "保存并离开"
+    override val continueGame = "继续"
+    override val newGameTitle = "开始新游戏？"
+    override val newGameWarning = "已保存的游戏将会丢失。"
+    override val keepSavedGame = "保留"
+    override val startNewGame = "开始新游戏"
+
+    override val moreInfo = "更多信息"
+    override val openArticleTitle = "打开百度百科？"
+    override val openArticleWarning = "它会在游戏外的浏览器中打开，$gameName 将会关闭。"
+    override val saveAndOpen = "保存并打开"
+    override val openWithoutSaving = "打开"
 }

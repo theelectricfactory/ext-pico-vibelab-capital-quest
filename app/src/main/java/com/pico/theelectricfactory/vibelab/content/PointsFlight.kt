@@ -8,22 +8,13 @@ import com.pico.spatial.core.ecs.System
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.Vector3
 
-/** How small the points end up as they reach the score bar, relative to full size. */
-private const val FLIGHT_END_SCALE = 0.5f
-
-/**
- * Sends [this] entity (the "+N" points) along a curve from [start] through the pull of [control]
- * to [end] over [seconds], scaling from [startScale] (full size, by default) to [endScale] as it goes
- * (shrinking, by default). [PointsFlightSystem] does the moving, frame by
- * frame. Positions are in the entity's parent frame. Must run on the main thread.
- */
 internal fun Entity.startFlight(
     start: Vector3,
     control: Vector3,
     end: Vector3,
     seconds: Float,
-    endScale: Float = FLIGHT_END_SCALE,
-    startScale: Float = 1f,
+    endScale: Float? = null,
+    startScale: Float? = null,
 ) {
     val flight = components[PointsFlightComponent::class.java] ?: PointsFlightComponent().also { components.set(it) }
     flight.start = start
@@ -65,8 +56,8 @@ internal class PointsFlightComponent : Component() {
     var control: Vector3 = Vector3.ZERO
     var end: Vector3 = Vector3.ZERO
     var seconds = 1f
-    var endScale = FLIGHT_END_SCALE
-    var startScale = 1f
+    var endScale: Float? = null
+    var startScale: Float? = null
     var elapsed = 0f
     var active = false
 }
@@ -94,10 +85,11 @@ internal class PointsFlightSystem : System() {
                     u * u * f.start.y + 2 * u * e * f.control.y + e * e * f.end.y,
                     u * u * f.start.z + 2 * u * e * f.control.z + e * e * f.end.z,
                 )
-            val scale = f.startScale + (f.endScale - f.startScale) * e
+            val from = f.startScale
+            val to = f.endScale
             entity.components[TransformComponent::class.java]?.apply {
                 position = p
-                scaleVector = Vector3(scale)
+                if (from != null && to != null) scaleVector = Vector3(from + (to - from) * e)
             }
             if (t >= 1f) f.active = false
         }

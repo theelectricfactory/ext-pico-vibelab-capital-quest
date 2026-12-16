@@ -16,11 +16,11 @@ internal fun LifeLostPopup() {
     LifeBadge("−♥")
 }
 
-/** The streak a hit is on, over the points and lives it wins: "5 IN A ROW!". Fades by [alpha]. Content only. */
+/** The streak a hit is on, over the points and lives it wins: "5 IN A ROW!". Content only (its fade is the panel's motion). */
 @Composable
-internal fun StreakPopup(callout: StreakCallout?, alpha: Float) {
+internal fun StreakPopup(callout: StreakCallout?) {
     if (callout == null) return
-    StreakBadge(LocalStrings.current.streak(callout.count, callout.hard), alpha)
+    StreakBadge(LocalStrings.current.streak(callout.count, callout.hard))
 }
 
 /**

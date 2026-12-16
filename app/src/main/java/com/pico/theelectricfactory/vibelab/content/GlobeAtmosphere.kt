@@ -149,6 +149,9 @@ internal class AtmosphereComponent : Component() {
     var globe: Entity? = null
     var authoredScale = 1f
 
+    /** The globe's size while it comes in, against its full size (GlobeEntrance.kt). */
+    var entrance = 1f
+
     /** The globe's radius at its authored size, in meters in the atmosphere's parent frame. */
     var radius = 0f
 }
@@ -168,7 +171,7 @@ internal class AtmosphereSystem : System() {
             val a = atmosphere.components[AtmosphereComponent::class.java] ?: continue
             val transform = atmosphere.components[TransformComponent::class.java] ?: continue
             val zoom = (a.globe?.components?.get(TransformComponent::class.java)?.scaleVector?.x ?: a.authoredScale) /
-                a.authoredScale
+                a.authoredScale * a.entrance
             val headWorld = a.hmd?.latestData?.hmdPose?.position
             val parent = atmosphere.getParent()
             if (headWorld == null || parent == null) {

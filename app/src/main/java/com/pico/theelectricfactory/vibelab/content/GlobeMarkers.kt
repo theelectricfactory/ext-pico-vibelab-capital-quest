@@ -136,6 +136,8 @@ internal fun Entity.showMarkerAt(lat: Double, lon: Double) {
         visible = true
         progress = 0f
         pulseSeconds = 0f
+        hideToScale = DISAPPEAR_TO_SCALE
+        flashHold = null
     }
     enabled = true
 }
@@ -159,11 +161,30 @@ internal fun Entity.hideMarker(quick: Boolean = false) {
     components[RingAnimationComponent::class.java]?.apply {
         visible = false
         hideSeconds = if (quick) DISAPPEAR_SECONDS / QUICK_HIDE_SPEEDUP else DISAPPEAR_SECONDS
+        hideToScale = DISAPPEAR_TO_SCALE
+        flashHold = null
     }
 }
 
 /** How much faster a quick [hideMarker] fades than the usual one. */
 private const val QUICK_HIDE_SPEEDUP = 3f
+
+// A result's flash: the ring pops in where the player tapped, holds a moment, then widens and fades.
+private const val FLASH_HOLD_SECONDS = 0.15f
+private const val FLASH_OUT_SECONDS = 0.45f
+private const val FLASH_OUT_SCALE = 1.8f
+
+/** How long a result's flash ([flashMarkerAt]) lasts, from the tap until the ring is gone: what the pin on a hit waits. */
+internal const val RESULT_FLASH_SECONDS = APPEAR_SECONDS + FLASH_HOLD_SECONDS + FLASH_OUT_SECONDS
+
+/**
+ * A hit's effect: [this] ring pops in centred on [lat]/[lon], holds a moment, then widens and fades
+ * out by itself, making way for the pin. Must run on the main thread.
+ */
+internal fun Entity.flashMarkerAt(lat: Double, lon: Double) {
+    showMarkerAt(lat, lon)
+    components[RingAnimationComponent::class.java]?.flashHold = FLASH_HOLD_SECONDS
+}
 
 /** Per-ring animation state, advanced every frame by [RingAnimationSystem]. */
 internal class RingAnimationComponent : Component() {
@@ -177,6 +198,12 @@ internal class RingAnimationComponent : Component() {
 
     /** How long the fade out takes; see [hideMarker]. */
     var hideSeconds = DISAPPEAR_SECONDS
+
+    /** How far the fade out widens it, relative to its size: further for a flash. */
+    var hideToScale = DISAPPEAR_TO_SCALE
+
+    /** A flash ([flashMarkerAt]): once fully in, how long it holds before fading out by itself; null if it stays. */
+    var flashHold: Float? = null
 
     /** The ring's size relative to its authored one ([RING_RADIUS_KM]); see [setMarkerRadiusKm]. */
     var sizeFactor = 1f
@@ -218,15 +245,27 @@ internal class RingAnimationSystem : System() {
         for (ring in rings) {
             val anim = ring.components[RingAnimationComponent::class.java] ?: continue
             if (!anim.visible && anim.progress == 0f) continue
+            // A flash, fully in: hold, then fade out by itself, widening further than a plain hide.
+            val hold = anim.flashHold
+            if (anim.visible && anim.progress == 1f && hold != null) {
+                if (hold > 0f) {
+                    anim.flashHold = hold - dt
+                } else {
+                    anim.visible = false
+                    anim.flashHold = null
+                    anim.hideSeconds = FLASH_OUT_SECONDS
+                    anim.hideToScale = FLASH_OUT_SCALE
+                }
+            }
 
             val seconds = if (anim.visible) APPEAR_SECONDS else anim.hideSeconds
             anim.progress =
                 (anim.progress + (if (anim.visible) dt else -dt) / seconds).coerceIn(0f, 1f)
             val eased = easeOutCubic(anim.progress)
 
-            val sizeFrom = if (anim.visible) APPEAR_FROM_SCALE else DISAPPEAR_TO_SCALE
+            val sizeFrom = if (anim.visible) APPEAR_FROM_SCALE else anim.hideToScale
             var size = sizeFrom + (1f - sizeFrom) * eased
-            if (anim.visible && anim.progress == 1f) {
+            if (anim.visible && anim.progress == 1f && anim.flashHold == null) {
                 anim.pulseSeconds += dt
                 size *= 1f + PULSE_AMPLITUDE * sin(2f * PI.toFloat() * anim.pulseSeconds / PULSE_PERIOD_SECONDS)
             }
@@ -245,15 +284,20 @@ internal class RingAnimationSystem : System() {
     }
 }
 
-// Miss arc: the dotted path from the tap ring to the city ring after a miss.
+// Miss arc: after a miss, a dotted path out of the red ring round the tap, ending on a dot at the
+// capital's exact location, so the player learns where it really is.
 private const val ARC_RADIUS = 0.518f // Same sphere as the rings, above the clouds (globe = 0.5).
 private const val ARC_DOT_RADIUS = 0.005f // In the globe's own units, like ARC_RADIUS.
 private const val ARC_DOT_SPACING_DEGREES = 2f
-// Where the dots start and stop: past each ring's outer edge (the hit radius, see [MissArc.show]) by
-// this much more, room for a dot and its glow, so the two never touch.
+/** The dot on the capital's exact location: larger than the path's, in the city ring's colour. */
+private const val CAPITAL_DOT_RADIUS = 0.011f
+// Where the path starts: past the tap ring's outer edge (the hit radius, see [MissArc.show]) by this
+// much more, room for a dot and its glow, so the two never touch.
 private const val ARC_RING_GAP_DEGREES = 2f
+// Where the path stops short of the capital's dot, so the last of its dots never touches it.
+private const val ARC_END_GAP_DEGREES = 2.2f
 
-/** The Earth's radius, to turn the rings' radius in km into an angle on the globe. */
+/** The Earth's radius, to turn the ring's radius in km into an angle on the globe. */
 private const val EARTH_RADIUS_KM = 6371f
 private const val ARC_MAX_LIFT = 0.0f // How high the middle of a half-world arc rises.
 private const val ARC_DRAW_SECONDS = 0.6f
@@ -339,14 +383,17 @@ private constructor(
     private val materials: List<UnlitMaterial>,
     /** The glow under the dots, one mesh; null when it could not be made. */
     private val glow: Entity?,
+    /** On the capital's exact location, at the path's end. */
+    private val capitalDot: Entity,
 ) {
     /** Where the current arc's dots are, in the container's frame, and how many glow squares are up. */
     private val dotPositions = mutableListOf<Vector3>()
     private var glowShown = -1
 
     /**
-     * Draws the arc from [fromLat]/[fromLon] to [toLat]/[toLon], starting and stopping clear of the
-     * rings there, which are [ringRadiusKm] across the Earth's surface.
+     * Marks the capital at [toLat]/[toLon] with a dot, and draws the path to it from the tap at
+     * [fromLat]/[fromLon] — out of the tap's ring, [ringRadiusKm] across the Earth's surface, to
+     * just short of the dot.
      */
     fun show(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, ringRadiusKm: Float) {
         val a = directionOf(fromLat, fromLon)
@@ -358,11 +405,12 @@ private constructor(
         val towardsB = cross(axis, a) // Unit, perpendicular to a, in the arc's plane.
 
         val step = Math.toRadians(ARC_DOT_SPACING_DEGREES.toDouble()).toFloat()
-        val clearance = ringRadiusKm / EARTH_RADIUS_KM + Math.toRadians(ARC_RING_GAP_DEGREES.toDouble()).toFloat()
+        val startGap = ringRadiusKm / EARTH_RADIUS_KM + Math.toRadians(ARC_RING_GAP_DEGREES.toDouble()).toFloat()
+        val endGap = Math.toRadians(ARC_END_GAP_DEGREES.toDouble()).toFloat()
         val lift = ARC_MAX_LIFT * angle / PI.toFloat()
         dotPositions.clear()
-        var theta = clearance
-        while (theta <= angle - clearance && dotPositions.size < dots.size) {
+        var theta = startGap
+        while (theta <= angle - endGap && dotPositions.size < dots.size) {
             val t = theta / angle
             val r = ARC_RADIUS + lift * sin(PI.toFloat() * t)
             val c = cos(theta)
@@ -376,6 +424,10 @@ private constructor(
         val count = dotPositions.size
         for (i in 0 until count) materials[i].setBaseColor(arcShade(if (count > 1) i / (count - 1f) else 0f))
         dots.forEach { it.enabled = false }
+        capitalDot.components[TransformComponent::class.java]?.setPosition(
+            Vector3(b.x * ARC_RADIUS, b.y * ARC_RADIUS, b.z * ARC_RADIUS)
+        )
+        capitalDot.enabled = true
         glowShown = -1
         showGlow(0)
         container.components[ArcAnimationComponent::class.java]?.start(count) { showGlow(it) }
@@ -497,9 +549,19 @@ private constructor(
                         .onFailure { android.util.Log.w("MissArc", "arc glow unavailable", it) }
                         .getOrNull()
                 }
+            val capitalDot =
+                ModelEntity(
+                        MeshResource.createSphere(CAPITAL_DOT_RADIUS),
+                        UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(CITY_MARKER_COLOR) },
+                    )
+                    .apply {
+                        sortBeforePanels(MARKERS_SORT_BIAS)
+                        enabled = false
+                        container.addChild(this)
+                    }
             container.components.set(ArcAnimationComponent().also { it.dots = dots })
             globe.addChild(container)
-            return MissArc(container, dots, materials, glow)
+            return MissArc(container, dots, materials, glow, capitalDot)
         }
     }
 }
@@ -513,10 +575,10 @@ internal class ArcAnimationComponent : Component() {
     private var fade = 0f
     private var onShown: (Int) -> Unit = {}
 
-    /** Starts drawing [dotCount] dots in; [onShown] hears how many are up as they come. */
-    fun start(dotCount: Int, onShown: (Int) -> Unit) {
+    /** Starts drawing [dotCount] dots in after [delay] seconds; [onShown] hears how many are up as they come. */
+    fun start(dotCount: Int, delay: Float = 0f, onShown: (Int) -> Unit) {
         count = dotCount
-        drawSeconds = 0f
+        drawSeconds = -delay
         fade = 1f
         visible = true
         this.onShown = onShown
@@ -527,6 +589,7 @@ internal class ArcAnimationComponent : Component() {
         if (visible) {
             if (drawSeconds >= ARC_DRAW_SECONDS) return
             drawSeconds += dt
+            if (drawSeconds < 0f) return
             val shown = (count * (drawSeconds / ARC_DRAW_SECONDS).coerceAtMost(1f)).toInt()
             for (i in 0 until shown) if (!dots[i].enabled) dots[i].enabled = true
             onShown(shown)

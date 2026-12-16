@@ -10,8 +10,9 @@ Licensed under the Creative Commons Attribution 4.0 International License (CC BY
 https://creativecommons.org/licenses/by/4.0/
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 
-Used unmodified. The app packs them into its scene bundle in a GPU texture format, a technical
-change the license allows without counting as an adaptation.
+"Earth Day Map" was modified: islands too small to show on it were painted in. "Earth Clouds" is used
+unmodified. The app packs both into its scene bundle in a GPU texture format, a technical change the
+license allows without counting as an adaptation.
 
 Credit line to show wherever the app is distributed (for example, in its store listing):
-Earth textures by Solar System Scope (solarsystemscope.com), licensed under CC BY 4.0.
+Earth textures by Solar System Scope (solarsystemscope.com), licensed under CC BY 4.0. Day map modified.

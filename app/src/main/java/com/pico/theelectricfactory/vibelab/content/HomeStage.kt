@@ -3,8 +3,10 @@ package com.pico.theelectricfactory.vibelab.content
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -19,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,6 +46,7 @@ import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.tracking.eye.EyeTrackingProvider
 import com.pico.spatial.tracking.hmd.HMDTrackingProvider
 import com.pico.spatial.ui.foundation.content.SpatialView
+import com.pico.spatial.ui.foundation.content.AttachmentPanelBuilder
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialScaleGesture
@@ -62,8 +66,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The app's root 3D content, hosted by the default Stage: the authored scene with the globe, and the
@@ -104,6 +108,7 @@ fun HomeStage() {
     // Under the play area, centred on the globe: every panel, the title and the move bar. It turns
     // about the globe to face the player as they walk round it (UiFacing.kt); the globe does not.
     var uiRig by remember { mutableStateOf<Entity?>(null) }
+    var confetti by remember { mutableStateOf<Confetti?>(null) }
     // Placed and tilted like the lives bar: the 3D hearts stand on it (LivesHearts.kt).
     var heartsRow by remember { mutableStateOf<Entity?>(null) }
     // The blue glow round the globe's edge (GlobeAtmosphere.kt), up with the globe.
@@ -115,6 +120,15 @@ fun HomeStage() {
     val context = LocalContext.current
     val cities = remember { loadCities(context) }
     val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+    // Each capital's article (Wikipedia, Baidu Baike), for its card's "More info".
+    val articleLinks = remember { loadArticleLinks(context) }
+    // A game saved on the way out, waiting on the intro's "Continue" ([savedMode] its mode).
+    var savedGame by remember { mutableStateOf(prefs.getString(PREF_SAVED_GAME, null)) }
+    val savedMode = savedGame?.let { savedGameMode(it) }
+    val forgetSavedGame = {
+        prefs.edit().remove(PREF_SAVED_GAME).apply()
+        savedGame = null
+    }
     val languageSetting = LocalLanguageSetting.current
 
     // Eye tracking, for the white ring that shows where the player is looking on the globe. Its
@@ -139,8 +153,26 @@ fun HomeStage() {
     }
     var gazeMarker by remember { mutableStateOf<Entity?>(null) }
     var game by remember { mutableStateOf<GameState?>(null) }
+    val collector = game?.mode == GameMode.Collector
 
-    // The best score outlives the session: save it whenever the game beats the stored one.
+    // Collector's collection outlives the session: read when a Collector game starts, written as it
+    // grows. Ids no longer in cities.json are dropped.
+    val loadCollection = {
+        val known = cities.mapTo(HashSet()) { it.id }
+        val found = prefs.getStringSet(PREF_COLLECTED, null).orEmpty().filter { it in known }
+        val gold = prefs.getStringSet(PREF_COLLECTED_GOLD, null).orEmpty()
+        CapitalCollection(found.associateWith { it in gold })
+    }
+    LaunchedEffect(game?.collection) {
+        val collection = game?.collection ?: return@LaunchedEffect
+        prefs
+            .edit()
+            .putStringSet(PREF_COLLECTED, collection.found.keys.toSet())
+            .putStringSet(PREF_COLLECTED_GOLD, collection.found.filterValues { it }.keys.toSet())
+            .apply()
+    }
+
+    // The best score outlives the session: save it when a finished game beats the stored one.
     LaunchedEffect(game?.bestScore) {
         val best = game?.bestScore ?: return@LaunchedEffect
         if (best > prefs.getInt(PREF_BEST_SCORE, 0)) {
@@ -164,6 +196,8 @@ fun HomeStage() {
     // Where the flying badges land: the score bar's "Score" section, and the heart a life is lost
     // from or won back on.
     val scoreSectionX = uiMeters(STATUS_SCORE_CENTER_X)
+    // In Collector, one bar as wide as the two: a collected capital's "+1" lands on its count.
+    val collectedSectionX = uiMeters(collectedSectionCenterX(barsWidth))
     // In the hearts row's own frame (the row is scaled like the panels) and, for the badges, in the rig's.
     val lifeSlotLocalX = { index: Int ->
         converter.dpToLength(livesSlotCenterX(index.coerceIn(0, MAX_LIVES - 1), MAX_LIVES), LengthUnit.Meters)
@@ -178,11 +212,10 @@ fun HomeStage() {
     val descriptionOffsetX =
         uiMeters(DESCRIPTION_PANEL_WIDTH / 2 + DESCRIPTION_GAP)
     val playHalfHeight = converter.dpToLength(PLAY_BUTTON_HALF_HEIGHT, LengthUnit.Meters) * INTRO_SCALE
+    val newGameHalfHeight = converter.dpToLength(NEW_GAME_CONFIRM_HALF_HEIGHT, LengthUnit.Meters) * INTRO_SCALE
     val playAgainBelow = uiMeters(PLAY_AGAIN_BELOW_CARD)
-    val hintBelowHelp = uiMeters(HINT_BELOW_HELP)
-    val tipAbovePrompt = uiMeters(TIP_ABOVE_PROMPT)
     val tipOffsetX = uiMeters(TIP_GAP + TIP_SIGN_WIDTH / 2)
-    // Where bar [id] (the score bar or the lives bar) is now: it moves with the globe's zoom (up and
+    // Where bar [id] (the score, lives or collection bar) is now: it moves with the globe's zoom (up and
     // forward), and the flying numbers must land on it — [sectionX] across, just in front of it.
     fun onBar(id: String, sectionX: Float): Vector3 {
         val bar =
@@ -196,6 +229,36 @@ fun HomeStage() {
     // prompt, the result (with the capital's description beside it) or the end screen.
     val stage = game?.stage
     val intro = game == null
+    // What is on screen, which trails `intro`: one side leaves completely before the other comes.
+    // Into a game, the mode buttons pop out, then the title flies up above the bars, then the globe
+    // and the game's panels come in. Back to the intro, the reverse: the game goes, the title flies
+    // home, then the mode buttons.
+    var phase by remember { mutableStateOf(Phase.Intro) }
+    var titleUp by remember { mutableStateOf(false) }
+    LaunchedEffect(intro) {
+        if (intro) {
+            if (phase == Phase.Intro) return@LaunchedEffect
+            phase = Phase.ToIntro
+            delay(POP_MILLIS)
+            titleUp = false
+            delay((TITLE_FLIGHT_SECONDS * 1000).toLong())
+            phase = Phase.Intro
+        } else {
+            if (phase == Phase.Game) return@LaunchedEffect
+            phase = Phase.ToGame
+            delay(POP_MILLIS)
+            titleUp = true
+            delay((TITLE_FLIGHT_SECONDS * 1000).toLong())
+            phase = Phase.Game
+        }
+    }
+    val inGame = phase == Phase.Game
+    // The game the panels show: the current one, or the last one while its panels pop out on the
+    // way back to the intro, so they leave showing what they showed.
+    var lastGame by remember { mutableStateOf<GameState?>(null) }
+    LaunchedEffect(game) { if (game != null) lastGame = game }
+    val shownGame = game ?: lastGame
+    val shownCollector = shownGame?.mode == GameMode.Collector
     // The Play button comes once the title has played through once — or as soon as the title has
     // failed to load, so the game can always start.
     var titleSettled by remember { mutableStateOf(false) }
@@ -239,7 +302,8 @@ fun HomeStage() {
             delay(RESULT_REVEAL_DELAY_MS)
             revealedDistanceKm = stage.distanceKm
             revealedCity = game?.city
-            resultRevealed = true
+            resultRevealed = true // The prompt goes first.
+            delay(POP_MILLIS)
             showResultCard = true
             delay(RESULT_STAGGER_MS)
             showDescription = true
@@ -262,28 +326,26 @@ fun HomeStage() {
         sounds.play(if (result.hit) QuizSound.Hit else QuizSound.Miss)
     }
 
-    // The prompt's "how to answer" hint shows for the first few capitals since the app opened —
-    // across Play Again, not per game. `remember` keeps the count for as long as this Stage
-    // lives, so only closing and reopening the app starts it over. Decided as each capital
-    // appears, so the line never vanishes from a prompt that is already on screen.
-    var promptsThisSession by remember { mutableIntStateOf(0) }
-    var showHint by remember { mutableStateOf(true) }
-    LaunchedEffect(stage) {
-        if (stage == Stage.Asking) {
-            showHint = promptsThisSession < HINT_ROUNDS
-            promptsThisSession++
-        }
-    }
-
     // The end of a game plays out one panel at a time, each waiting for the previous pop to end:
     // the last hit/miss card closes, the game-over card opens, then the Play Again button. Play
     // Again runs it backwards — button, then card — and only then starts the new game.
     val scope = rememberCoroutineScope()
+    // How each panel is drawn while it pops, bounces or flies (see PanelMotion): its content's
+    // scale and alpha, never its entity's.
+    val motions = remember { mutableMapOf<String, PanelMotion>() }
+    fun motion(id: String) = motions.getOrPut(id) { PanelMotion() }
+    // The panels whose content is composed: those shown, and those still popping out. A hidden
+    // panel's content is left out, or every change of the game's state would recompose, measure and
+    // draw every panel, shown or not, and each tap would cost a long frame.
+    val composedPanels = remember { mutableStateMapOf<String, Unit>() }
 
     // Points: on a hit, "+N" pops up at the tap, holds a moment, then flies to the score bar's
     // "Score" section. The bar shows `shownScore`, which only catches up with the game's score
     // when the points land — then the bar gives a little bounce.
+    // In Collector the same "+1" flies to the collection bar, whose counts (`shownCollection`)
+    // catch up when it lands.
     var shownScore by remember { mutableIntStateOf(0) }
+    var shownCollection by remember { mutableStateOf(CapitalCollection()) }
     var pointsVisible by remember { mutableStateOf(false) }
     var pointsWon by remember { mutableIntStateOf(0) }
     LaunchedEffect(stage) {
@@ -293,22 +355,27 @@ fun HomeStage() {
             pointsVisible = false
             panels[POINTS_PANEL_ID]?.enabled = false
             shownScore = current?.score ?: 0
+            shownCollection = current?.collection ?: CapitalCollection()
             return@LaunchedEffect
         }
         val root = playArea
         val rig = uiRig
         val badge = panels[POINTS_PANEL_ID]
         val globeEntity = globe
-        pointsWon = current.city.difficulty.points
+        val collecting = current.mode == GameMode.Collector
+        val barId = if (collecting) COLLECTION_PANEL_ID else SCORE_PANEL_ID
+        pointsWon = if (collecting) 1 else current.city.difficulty.points
         if (root != null && badge != null && globeEntity != null) {
             delay(POINTS_DELAY_MS)
             val start = globeEntity.aboveTap(root, rig, result.guessLat, result.guessLon)
-            val end = onBar(SCORE_PANEL_ID, scoreSectionX)
-            badge.popHoldFly(start, end) { pointsVisible = it }
+            val end = onBar(barId, if (collecting) collectedSectionX else scoreSectionX)
+            badge.popHoldFly(start, end, motion(POINTS_PANEL_ID)) { pointsVisible = it }
         }
         shownScore = current.score
+        shownCollection = current.collection ?: CapitalCollection()
         sounds.play(QuizSound.Hint)
-        panels[SCORE_PANEL_ID]?.playScaleSteps(1f, SCORE_BUMP_STEPS)
+        // On the screen's scope: a bounce cut short would leave the bar small.
+        scope.launch { motion(barId).bump() }
     }
     // A clue is paid for the moment it opens: the score drops at once, and the bar shakes.
     val cluesOnCapital = game?.cluesOpened ?: 0
@@ -333,6 +400,7 @@ fun HomeStage() {
         val change = when {
             result == null -> 0
             result.hit -> result.livesGained
+            current?.mode == GameMode.Collector -> 0 // No lives to lose.
             else -> -1
         }
         if (current == null || result == null || change == 0) {
@@ -357,14 +425,16 @@ fun HomeStage() {
             // A lost life lands on the heart it empties; won back, on the last heart it fills.
             val slot = if (gained) current.lives - 1 else current.lives
             val end = onBar(LIVES_PANEL_ID, lifeSlotX(slot))
-            badge.popHoldFly(start, end) { if (gained) lifeGainedVisible = it else lifeLostVisible = it }
+            val badgeId = if (gained) LIFE_GAINED_PANEL_ID else LIFE_LOST_PANEL_ID
+            badge.popHoldFly(start, end, motion(badgeId)) { if (gained) lifeGainedVisible = it else lifeLostVisible = it }
         }
         shownLives = current.lives
         // The bar and the 3D hearts in front of it react together.
         val livesBar = listOfNotNull(panels[LIVES_PANEL_ID], heartsRow)
         if (gained) {
             sounds.play(QuizSound.EarnLives)
-            livesBar.forEach { it.playScaleSteps(1f, SCORE_BUMP_STEPS) }
+            scope.launch { motion(LIVES_PANEL_ID).bump() }
+            heartsRow?.playScaleSteps(1f, HEARTS_BUMP_STEPS)
         } else {
             sounds.play(QuizSound.LooseLive)
             livesBar.forEach { it.shake() }
@@ -379,7 +449,6 @@ fun HomeStage() {
     var streakCallout by remember { mutableStateOf<StreakCallout?>(null) }
     var heartWidth by remember { mutableStateOf(0.dp) } // The "+♥" as drawn, reported by its panel.
     var streakVisible by remember { mutableStateOf(false) }
-    val streakAlpha = remember { Animatable(1f) }
     LaunchedEffect(stage) {
         val callout = game?.streakCallout()
         val root = playArea
@@ -393,7 +462,10 @@ fun HomeStage() {
             return@LaunchedEffect
         }
         streakCallout = callout
-        streakAlpha.snapTo(1f)
+        val streakMotion = motion(STREAK_PANEL_ID)
+        // It grows past its size: the panel is set that big once, and its content starts small.
+        streakMotion.scale.snapTo(1f / STREAK_END_SCALE)
+        streakMotion.alpha.snapTo(1f)
         delay(POINTS_DELAY_MS)
         val above = globeEntity.aboveTap(root, rig, result.guessLat, result.guessLon)
         // The "+♥" is centred on the tap, so its left edge is half its width to the left; the
@@ -405,27 +477,43 @@ fun HomeStage() {
         val end = Vector3(start.x + (STREAK_END_SCALE - 1f) * halfWidth, start.y + STREAK_RISE, start.z)
         // Halfway between: a straight line, no arc.
         val mid = Vector3((start.x + end.x) / 2, (start.y + end.y) / 2, start.z)
-        val base = badge.baseScale
         badge.components[TransformComponent::class.java]?.apply {
             position = start
-            scaleVector = Vector3(base)
+            scaleVector = Vector3(badge.baseScale * STREAK_END_SCALE)
         }
         streakVisible = true
         badge.enabled = true
-        badge.startFlight(start, mid, end, STREAK_SECONDS, endScale = STREAK_END_SCALE * base, startScale = base)
+        badge.startFlight(start, mid, end, STREAK_SECONDS)
+        launch { streakMotion.scale.animateTo(1f, tween((STREAK_SECONDS * 1000).toInt(), easing = FastOutSlowInEasing)) }
         delay(STREAK_FADE_DELAY_MS)
-        streakAlpha.animateTo(0f, tween(STREAK_FADE_MS))
+        streakMotion.alpha.animateTo(0f, tween(STREAK_FADE_MS))
         streakVisible = false
         badge.enabled = false
     }
-    // The help panel: the border switch and the cloud slider drive the scene's Borders and clouds
-    // nodes, the radius slider sets how close a tap must land to count as a hit, and the hint closes
-    // again whenever the game moves on, so each capital starts without its clue showing.
-    var showBorders by remember { mutableStateOf(false) }
-    var cloudsOpacity by remember { mutableFloatStateOf(1f) }
-    var hitRadiusKm by remember { mutableIntStateOf(DEFAULT_HIT_RADIUS_KM) }
+    // The globe's settings, in Settings: the border switch and the cloud slider drive the scene's
+    // Borders and clouds nodes, the radius slider (and its − / + steps) sets how close a tap must land
+    // to count as a hit. All four are kept in the preferences, so the next session opens the way the
+    // player left it.
+    var showBorders by remember { mutableStateOf(prefs.getBoolean(PREF_SHOW_BORDERS, false)) }
+    var cloudsOpacity by remember {
+        mutableFloatStateOf(prefs.getFloat(PREF_CLOUDS_OPACITY, 1f).coerceIn(0f, 1f))
+    }
+    var hitRadiusKm by remember {
+        mutableIntStateOf(
+            prefs.getInt(PREF_HIT_RADIUS_KM, DEFAULT_HIT_RADIUS_KM).coerceIn(MIN_HIT_RADIUS_KM, MAX_HIT_RADIUS_KM)
+        )
+    }
     // The continent names on the globe (ContinentLabels.kt), on unless the player turns them off.
-    var showContinents by remember { mutableStateOf(true) }
+    var showContinents by remember { mutableStateOf(prefs.getBoolean(PREF_SHOW_CONTINENTS, true)) }
+    val saveGlobeSettings = {
+        prefs
+            .edit()
+            .putBoolean(PREF_SHOW_BORDERS, showBorders)
+            .putBoolean(PREF_SHOW_CONTINENTS, showContinents)
+            .putFloat(PREF_CLOUDS_OPACITY, cloudsOpacity)
+            .putInt(PREF_HIT_RADIUS_KM, hitRadiusKm)
+            .apply()
+    }
     var continentLabels by remember { mutableStateOf<Entity?>(null) }
     // Written in the interface's language: rebuilt when it changes.
     val language = LocalAppLanguage.current
@@ -436,8 +524,8 @@ fun HomeStage() {
         continentLabels = null
         continentLabels = createContinentLabels(context, g, language, strings)
     }
-    LaunchedEffect(continentLabels, showContinents, intro) {
-        continentLabels?.setContinentLabelsVisible(showContinents && !intro)
+    LaunchedEffect(continentLabels, showContinents, inGame) {
+        continentLabels?.setContinentLabelsVisible(showContinents && inGame)
     }
     // Clues open on the current capital: part of the game, so they reset with every capital.
     val cluesOpened = game?.cluesOpened ?: 0
@@ -456,8 +544,8 @@ fun HomeStage() {
     var moveBar by remember { mutableStateOf<Entity?>(null) }
     // It arrives with the game. Its capsules are switched too: disabling the plain holder alone
     // leaves them on screen.
-    LaunchedEffect(moveBar, intro) {
-        moveBar?.let { bar -> (listOf(bar) + bar.getChildren()).forEach { it.enabled = !intro } }
+    LaunchedEffect(moveBar, inGame) {
+        moveBar?.let { bar -> (listOf(bar) + bar.getChildren()).forEach { it.enabled = inGame } }
     }
     val hmd = remember { HMDTrackingProvider() }
     DisposableEffect(hmd) {
@@ -471,14 +559,36 @@ fun HomeStage() {
     // meant for them: half the hit box, a gap, half the pair of buttons.
     val controlButtonsX =
         MOVE_BAR_HIT_HALF_WIDTH_M * UI_SCALE + uiMeters(CONTROL_BUTTONS_GAP + FLOATING_BUTTONS_WIDTH / 2)
+    val collectionButtonX = MOVE_BAR_HIT_HALF_WIDTH_M * UI_SCALE + uiMeters(CONTROL_BUTTONS_GAP + FLOATING_BUTTON_SIZE / 2)
     // Leaving asks first. Confirmed, it closes the Stage — the app's only container — and finishes
     // the activity hosting it, so the app is gone rather than left running with nothing on screen.
     val navigator = LocalSpatialNavigator.current
     var leaveAsked by remember { mutableStateOf(false) }
     // Settings open in the same spot as the leave question, and the two never show together.
     var settingsOpen by remember { mutableStateOf(false) }
-    // Either one is a question in front of everything, which the 3D content must not compete with.
-    val modalOpen = leaveAsked || settingsOpen
+    // Collector's album: from its round button left of the move bar, it opens left of the globe, in
+    // the clues' place. Not a question: the game goes on beside it.
+    var albumOpen by remember { mutableStateOf(false) }
+    // Going back to the menu mid-game asks first (Classic: the game ends), and so does a new
+    // collection, which erases the old one. Both open there too.
+    var menuAsked by remember { mutableStateOf(false) }
+    var newCollectionAsked by remember { mutableStateOf(false) }
+    // The card's "More info" opens the capital's article in the browser: a way of leaving too
+    // ([leaveReason]), asked like the leave button.
+    var leaveReason by remember { mutableStateOf(LeaveReason.Quit) }
+    // On the intro, a new game while one is saved asks first, since it replaces it: the mode it would start.
+    var newGameAsked by remember { mutableStateOf<GameMode?>(null) }
+    // Any one is a question in front of everything, which the 3D content must not compete with.
+    val modalOpen = leaveAsked || settingsOpen || menuAsked || newCollectionAsked || newGameAsked != null
+    // They share one spot: opening one closes the others.
+    val closeDialogs = {
+        leaveAsked = false
+        settingsOpen = false
+        albumOpen = false
+        menuAsked = false
+        newCollectionAsked = false
+        newGameAsked = null
+    }
     // While the globe is being spun or zoomed, or the game moved, the aim ring fades out of the way.
     var dragging by remember { mutableStateOf(false) }
     // Spins, pinches and guesses on the globe since the Stage opened, which the first-game tips
@@ -487,63 +597,89 @@ fun HomeStage() {
     var globePinches by remember { mutableIntStateOf(0) }
     var globeGuesses by remember { mutableIntStateOf(0) }
 
-    // The player's first game ever is walked through with blinking tips, one at a time: welcome,
-    // where the capital shows, spin, guess — then, on the next capital, pinch. A timed tip moves
-    // on by itself, the others once the player has done what they say. No guess counts until the
-    // player has spun the globe ([tipsLockGuess]), so a stray tap cannot skip the first steps;
-    // until then the aim ring stays hidden too, and comes in with "Click on the globe".
-    // Only reaching the pinch tip's end marks them seen, in the preferences, so
-    // leaving halfway shows them again next time. "Reset tutorial" in Settings clears that mark
-    // and bumps [tipsRun], which runs them again straight away, from the next capital asked.
+    // The app's first use is walked through with blinking tips, one at a time, each waiting for the
+    // player to show they have got it: the welcome for its button, the spin tip for a spin. Only
+    // then does the capital come in, with the tip that asks for a guess; on the next capital, the
+    // pinch tip waits for a pinch. No guess counts while a tip asks for something else
+    // ([tipsLockGuess]), so a stray tap cannot skip a step, and the aim ring stays hidden too.
+    // Each step done is kept in the preferences ([PREF_TIPS_STEP]), so the tips run once in the
+    // app's life, whatever the mode: leaving halfway, the next game (Classic or Collector) carries
+    // on from the step left. "Reset tutorial" in Settings clears it and bumps [tipsRun], which runs
+    // them again straight away, from the next capital asked.
     var tip by remember { mutableStateOf<TutorialTip?>(null) }
     var tipsRun by remember { mutableIntStateOf(0) }
     var tipsLockGuess by remember { mutableStateOf(false) }
+    // Until the spin tip is done, the capital is not asked yet: the prompt stays away.
+    var tipsHoldPrompt by remember { mutableStateOf(false) }
+    var welcomeConfirms by remember { mutableIntStateOf(0) }
     LaunchedEffect(intro, tipsRun) {
         tip = null
         tipsLockGuess = false
-        if (intro || prefs.getBoolean(PREF_TIPS_SEEN, false)) return@LaunchedEffect
-        val asking = { game?.stage == Stage.Asking }
+        tipsHoldPrompt = false
+        // An older install kept only whether the tips had been seen.
+        val stepsDone =
+            if (prefs.getBoolean(PREF_TIPS_SEEN_LEGACY, false)) TutorialTip.entries.size
+            else prefs.getInt(PREF_TIPS_STEP, 0)
+        if (intro || stepsDone >= TutorialTip.entries.size) return@LaunchedEffect
+        val from = TutorialTip.entries[stepsDone]
+        val passed = { step: TutorialTip -> prefs.edit().putInt(PREF_TIPS_STEP, step.ordinal + 1).apply() }
+        // A capital being asked, with the game on screen.
+        val asking = { game?.stage == Stage.Asking && phase == Phase.Game }
         // Started from Settings in the middle of a result or at the end of a game: wait for a capital.
         snapshotFlow(asking).first { it }
-        tipsLockGuess = true
         // Each tip waits for the last one to pop out, so two never overlap in the same spot.
-        suspend fun showUntil(next: TutorialTip, timeoutMs: Long = Long.MAX_VALUE, done: () -> Boolean) {
+        suspend fun showUntil(next: TutorialTip, done: () -> Boolean) {
             if (tip != null) {
                 tip = null
                 delay(POP_MILLIS)
             }
-            if (done()) return
             tip = next
             sounds.play(QuizSound.Tip)
-            withTimeoutOrNull(timeoutMs) { snapshotFlow(done).first { it } }
+            snapshotFlow(done).first { it }
+        }
+        if (from <= TutorialTip.Spin) {
+            try {
+                tipsHoldPrompt = true
+                tipsLockGuess = true
+                if (from == TutorialTip.Welcome) {
+                    val confirmsBefore = welcomeConfirms
+                    showUntil(TutorialTip.Welcome) { welcomeConfirms > confirmsBefore }
+                    passed(TutorialTip.Welcome)
+                }
+                val spinsBefore = globeSpins
+                showUntil(TutorialTip.Spin) { globeSpins > spinsBefore }
+                passed(TutorialTip.Spin)
+                // The spin tip pops out first, so the capital, the guess tip and the aim ring come in together.
+                tip = null
+                delay(POP_MILLIS)
+            } finally {
+                tipsHoldPrompt = false
+                tipsLockGuess = false
+            }
+        }
+        if (from <= TutorialTip.Guess) {
+            val guessesBefore = globeGuesses
+            showUntil(TutorialTip.Guess) { globeGuesses > guessesBefore }
+            passed(TutorialTip.Guess)
+            tip = null
+            // Pinching comes with the next capital, once its prompt is up: the guess has just left
+            // the game on its result.
+            snapshotFlow(asking).first { it }
+            delay(TIP_PINCH_DELAY_MS)
         }
         try {
-            showUntil(TutorialTip.Welcome, TIP_WELCOME_MS) { false }
-            showUntil(TutorialTip.Capital, TIP_CAPITAL_MS) { false }
-            val spinsBefore = globeSpins
-            showUntil(TutorialTip.Spin) { globeSpins > spinsBefore }
-            // The spin tip pops out first, so the guess tip and the aim ring come in together.
-            tip = null
-            delay(POP_MILLIS)
+            tipsLockGuess = true
+            val pinchesBefore = globePinches
+            showUntil(TutorialTip.Pinch) { globePinches > pinchesBefore }
+            passed(TutorialTip.Pinch)
         } finally {
             tipsLockGuess = false
         }
-        val guessesBefore = globeGuesses
-        showUntil(TutorialTip.Guess) { globeGuesses > guessesBefore }
         tip = null
-        // Pinching comes with the next capital, once its prompt is up: the guess has just left
-        // the game on its result.
-        snapshotFlow(asking).first { it }
-        delay(TIP_PINCH_DELAY_MS)
-        val pinchesBefore = globePinches
-        val guessesNow = globeGuesses
-        showUntil(TutorialTip.Pinch, TIP_PINCH_MS) { globePinches > pinchesBefore || globeGuesses > guessesNow }
-        tip = null
-        prefs.edit().putBoolean(PREF_TIPS_SEEN, true).apply()
     }
-    // The welcome and the prompt's tip float in front of the globe, where a tap meant for them
-    // would land on the globe behind and play a guess: the globe takes no pointer while they are up.
-    val tipInFrontOfGlobe = tip == TutorialTip.Welcome || tip == TutorialTip.Capital
+    // The welcome floats in front of the globe, where a tap meant for its button would land on the
+    // globe behind: the globe takes no pointer while it is up.
+    val tipInFrontOfGlobe = tip == TutorialTip.Welcome
     // The aim ring helps aim: only while a capital is being asked, never behind the leave question
     // or the settings, and not before the first-game tips let the player guess.
     LaunchedEffect(gazeMarker, stage, modalOpen, dragging, tipsLockGuess) {
@@ -563,11 +699,31 @@ fun HomeStage() {
         moveBar?.setInteractive(!modalOpen)
     }
     var leaving by remember { mutableStateOf(false) }
-    val leave: () -> Unit = {
+    // [save]: keep the game in progress for the intro's "Continue" next time. [url]: open it in the
+    // browser on the way out — an Android app, which runs outside the game's full space, so the
+    // game closes either way; if the browser cannot open, the game stays.
+    val leave: (save: Boolean, url: String?) -> Unit = { save, url ->
         if (!leaving) {
             leaving = true
             sounds.play(QuizSound.Tap)
-            scope.launch {
+            if (save) {
+                game?.savable()?.let { prefs.edit().putString(PREF_SAVED_GAME, it.toSaveJson()).commit() }
+            }
+            audio.save()
+            saveGlobeSettings()
+            val opened =
+                url == null ||
+                    runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                        .onFailure { Log.w(TAG, "could not open $url", it) }
+                        .isSuccess
+            if (!opened) {
+                leaving = false
+                leaveAsked = false
+            } else scope.launch {
                 runCatching { navigator.closeStage() }
                     .onFailure { Log.w(TAG, "closing the Stage failed", it) }
                 context.findActivity()?.finish()
@@ -605,73 +761,140 @@ fun HomeStage() {
             }
         }
     }
-    val playAgain: () -> Unit = {
-        sounds.play(QuizSound.Tap)
+    // Leaving the end of a game backwards — button, then card — and only then [next] starts.
+    val replay: (() -> GameState) -> Unit = { next ->
         if (endStep == EndStep.CardAndButton) {
             scope.launch {
                 endStep = EndStep.Card
                 delay(POP_MILLIS)
                 endStep = EndStep.None
                 delay(POP_MILLIS)
-                game = newGame(cities, game?.bestScore ?: 0)
+                game = next()
             }
         }
     }
-    val visible =
+    val playAgain: () -> Unit = {
+        sounds.play(QuizSound.Tap)
+        // The end of a Collector game is a complete collection: a new one erases it, so it asks first.
+        if (game?.mode == GameMode.Collector) {
+            closeDialogs()
+            newCollectionAsked = true
+        } else {
+            replay { newGame(cities, game?.bestScore ?: 0) }
+        }
+    }
+    val eraseCollection: () -> Unit = {
+        sounds.play(QuizSound.Tap)
+        newCollectionAsked = false
+        replay { newCollectorGame(cities, CapitalCollection(), game?.bestScore ?: 0) }
+    }
+    // Back to the intro, to pick a mode again — always after a question ([menuAsked]).
+    // [save]: keep the game for the intro's "Continue", which then shows straight away.
+    val goToMenu: (save: Boolean) -> Unit = { save ->
+        if (save) {
+            game?.savable()?.toSaveJson()?.let { json ->
+                prefs.edit().putString(PREF_SAVED_GAME, json).apply()
+                savedGame = json
+            }
+        }
+        closeDialogs()
+        endStep = EndStep.None
+        game = null
+    }
+    val askMenu: () -> Unit = {
+        sounds.play(QuizSound.Tap)
+        closeDialogs()
+        menuAsked = true
+    }
+    // The panels round the globe (the prompt, the clues or the album, the result, the end of the
+    // game, the tips) step aside for a question, which opens in front of the globe: nothing stands
+    // beside or behind it.
+    val clear = !modalOpen
+    val gameVisible =
         mapOf(
-            PLAY_BUTTON_ID to (intro && playReady),
-            SCORE_PANEL_ID to !intro,
-            LIVES_PANEL_ID to !intro,
+            SCORE_PANEL_ID to !collector,
+            LIVES_PANEL_ID to !collector,
+            COLLECTION_PANEL_ID to collector,
+            COLLECTION_BUTTON_ID to collector,
+            // Left of the globe, where the clues show: it takes their place while open.
+            ALBUM_PANEL_ID to (albumOpen && clear),
             POINTS_PANEL_ID to pointsVisible,
             LIFE_LOST_PANEL_ID to lifeLostVisible,
             LIFE_GAINED_PANEL_ID to lifeGainedVisible,
             STREAK_PANEL_ID to streakVisible,
-            FIND_CITY_PANEL_ID to (stage == Stage.Asking || (stage is Stage.Result && !resultRevealed)),
-            HIT_PANEL_ID to (showResultCard && hit == true),
-            MISS_PANEL_ID to (showResultCard && hit == false),
+            FIND_CITY_PANEL_ID to
+                ((stage == Stage.Asking || (stage is Stage.Result && !resultRevealed)) && !tipsHoldPrompt && clear),
+            HIT_PANEL_ID to (showResultCard && hit == true && clear),
+            MISS_PANEL_ID to (showResultCard && hit == false && clear),
             // Hit or miss, the player learns about the capital they were looking for.
-            DESCRIPTION_PANEL_ID to showDescription,
-            NEXT_BUTTON_ID to showNextButton,
-            // The leave question and the settings open where the end card is, so it steps aside.
-            GAME_OVER_PANEL_ID to (isOver && endStep != EndStep.None && !modalOpen),
-            PLAY_AGAIN_BUTTON_ID to (isOver && endStep == EndStep.CardAndButton && !modalOpen),
-            HELP_PANEL_ID to (!intro && !isOver),
-            HINT_PANEL_ID to (cluesOpened > 0 && stage == Stage.Asking),
-            // The bar and its buttons arrive with the game, not on the intro.
+            DESCRIPTION_PANEL_ID to (showDescription && clear),
+            NEXT_BUTTON_ID to (showNextButton && clear),
+            GAME_OVER_PANEL_ID to (isOver && endStep != EndStep.None && clear),
+            PLAY_AGAIN_BUTTON_ID to (isOver && endStep == EndStep.CardAndButton && clear),
+            HINT_PANEL_ID to (cluesOpened > 0 && stage == Stage.Asking && !albumOpen && clear),
             // The round buttons arrive with the game, like the move bar.
-            CONTROL_BUTTONS_ID to !intro,
+            CONTROL_BUTTONS_ID to true,
             LEAVE_CONFIRM_ID to leaveAsked,
+            MENU_CONFIRM_ID to menuAsked,
+            NEW_COLLECTION_CONFIRM_ID to newCollectionAsked,
             SETTINGS_ID to settingsOpen,
-        ) + TutorialTip.entries.associate { it.panelId to (tip == it && !modalOpen) }
+        ) + TutorialTip.entries.associate { it.panelId to (tip == it && clear) }
+    // The intro's panels only once the game has gone, the game's only once the intro has.
+    val visible =
+        mapOf(
+            PLAY_BUTTON_ID to (phase == Phase.Intro && playReady && newGameAsked == null),
+            NEW_GAME_CONFIRM_ID to (phase == Phase.Intro && newGameAsked != null),
+        ) + gameVisible.mapValues { (_, shown) -> shown && inGame }
     // The in-game panels (prompt, hit/miss, description, end of game) pop in when they appear and
     // pop out — the same bounce, reversed — when they go; the rest just switch on and off. A panel popping out
     // stays enabled until its animation ends (the SDK will not animate a disabled entity); that
     // wait runs on its own, so later visibility changes never cut it short.
+    // What goes, goes first: a panel coming in waits until every panel still popping out has gone,
+    // so two never share the screen mid-change. The flying badges are the exception: they belong
+    // to the moment and run their own animation.
     val shownPanels = remember { mutableSetOf<String>() }
     val closingPanels = remember { mutableMapOf<String, Job>() }
+    // Hide a panel and let its content go (see composedPanels).
+    fun dismiss(id: String, panel: Entity) {
+        panel.enabled = false
+        if (id !in ALWAYS_COMPOSED_IDS) composedPanels.remove(id)
+    }
     LaunchedEffect(panels.size, visible) {
+        suspend fun show(id: String, panel: Entity) {
+            closingPanels.remove(id)?.cancel()
+            if (id !in ALWAYS_COMPOSED_IDS && id !in composedPanels) {
+                composedPanels[id] = Unit
+                // Composed, measured and drawn before it is seen: no frame shows it empty.
+                repeat(2) { withFrameNanos {} }
+            }
+            val pops = id !in shownPanels && id in POP_PANEL_IDS
+            // Small before it is seen: no frame shows it at full size first.
+            if (pops) motion(id).scale.snapTo(POP_SMALL)
+            panel.enabled = true
+            if (pops) scope.launch { motion(id).pop() }
+            shownPanels += id
+        }
         panels.forEach { (id, panel) ->
-            val show = visible[id] == true
-            val wasShown = id in shownPanels
-            val pops = id in POP_PANEL_IDS
-            if (show) closingPanels.remove(id)?.cancel()
+            if (visible[id] == true) return@forEach
             when {
-                show && !wasShown && pops -> {
-                    panel.enabled = true
-                    panel.popIn()
-                }
-                !show && wasShown && pops && panel.popOut() ->
+                id in shownPanels && id in POP_PANEL_IDS ->
                     closingPanels[id] =
                         scope.launch {
-                            delay(POP_MILLIS)
-                            panel.enabled = false
+                            motion(id).popOut()
+                            dismiss(id, panel)
                             closingPanels.remove(id)
                         }
-                !show && id in closingPanels -> Unit // still popping out
-                else -> panel.enabled = show
+                id in closingPanels -> Unit // still popping out
+                else -> dismiss(id, panel)
             }
-            if (show) shownPanels += id else shownPanels -= id
+            shownPanels -= id
         }
+        val (badges, rest) = panels.filterKeys { visible[it] == true }.toList().partition { it.first in BADGE_PANEL_IDS }
+        badges.forEach { (id, panel) -> show(id, panel) }
+        if (rest.any { it.first !in shownPanels }) {
+            closingPanels.filterKeys { id -> rest.none { it.first == id } }.values.toList().joinAll()
+        }
+        rest.forEach { (id, panel) -> show(id, panel) }
     }
     // The rings on the globe. A hit: green where the player tapped. A miss: red where they tapped,
     // green on the capital they missed. Faded out whenever no result is showing. The fades and the
@@ -683,11 +906,17 @@ fun HomeStage() {
         System.register(GazeMarkerSystem::class.java)
         System.register(UiFacingSystem::class.java)
         System.register(PinDropSystem::class.java)
+        System.register(HitBurstSystem::class.java)
+        System.register(ConfettiSystem::class.java)
         System.register(LivesHeartSystem::class.java)
+        System.register(GlobeEntranceSystem::class.java)
         System.register(AtmosphereSystem::class.java)
         onDispose {
             System.unregister(AtmosphereSystem::class.java)
+            System.unregister(GlobeEntranceSystem::class.java)
             System.unregister(LivesHeartSystem::class.java)
+            System.unregister(ConfettiSystem::class.java)
+            System.unregister(HitBurstSystem::class.java)
             System.unregister(PinDropSystem::class.java)
             System.unregister(RingAnimationSystem::class.java)
             System.unregister(PointsFlightSystem::class.java)
@@ -696,7 +925,8 @@ fun HomeStage() {
             System.unregister(UiFacingSystem::class.java)
         }
     }
-    // After a miss, a dotted arc also runs from the red ring to the green one.
+    // After a miss, a dot marks the capital's exact location, with a dotted path to it out of the
+    // red ring round the tap; all of it goes when the next capital is asked.
     LaunchedEffect(tapMarker, cityMarker, missArc, stage) {
         val result = stage as? Stage.Result
         val current = game
@@ -706,34 +936,73 @@ fun HomeStage() {
             missArc?.hide()
             return@LaunchedEffect
         }
+        // A hit: the green ring flashes where the player tapped and makes way for the pin (GlobePins).
+        // A miss: the red ring stays round the tap, with the path out of it to the capital's dot.
         if (result.hit) {
             tapMarker?.hideMarker()
-            cityMarker?.showMarkerAt(result.guessLat, result.guessLon)
+            cityMarker?.flashMarkerAt(result.guessLat, result.guessLon)
             missArc?.hide()
         } else {
+            cityMarker?.hideMarker()
             tapMarker?.showMarkerAt(result.guessLat, result.guessLon)
-            cityMarker?.showMarkerAt(current.city.lat, current.city.lon)
             missArc?.show(result.guessLat, result.guessLon, current.city.lat, current.city.lon, hitRadiusKm.toFloat())
         }
     }
     // A pin, in the difficulty's colour, on every capital hit this game; a new game clears them.
     LaunchedEffect(pins, game) { pins?.sync(game) }
+    DisposableEffect(pins) {
+        val current = pins
+        onDispose { current?.close() }
+    }
 
     // The globe stays hidden through the intro, and its atmosphere with it.
-    LaunchedEffect(scene, intro) { scene?.enabled = !intro }
-    LaunchedEffect(atmosphere, intro) { atmosphere?.setAtmosphereVisible(!intro) }
+    // It comes in growing and spinning to a stop, then the atmosphere lights up (GlobeEntrance.kt).
+    LaunchedEffect(scene, atmosphere, inGame) {
+        if (inGame) scene?.startGlobeEntrance(atmosphere) else scene?.hideGlobe(atmosphere)
+    }
+    // Confetti round the globe as the end card opens, when the game ended in triumph (as the sound
+    // does): gold for a complete collection, every colour for every capital played, cyan for a new best
+    // score. It goes with the card.
+    val celebration =
+        (stage as? Stage.Over)
+            ?.takeIf { inGame && endStep != EndStep.None && (it.won || it.newBest) }
+            ?.let {
+                when {
+                    collector -> ConfettiStyle.Gold
+                    it.won -> ConfettiStyle.Win
+                    else -> ConfettiStyle.Record
+                }
+            }
+    LaunchedEffect(confetti, celebration) {
+        val zoom = globeZoom
+        if (celebration == null || zoom == null) confetti?.stop() else confetti?.play(celebration) { zoom.radius }
+    }
     // The hearts arrive with the game, like the bar they stand on.
-    LaunchedEffect(heartsRow, hearts, intro) {
-        heartsRow?.enabled = !intro
-        hearts?.visible = !intro
+    // Collector has no lives: neither the bar nor its hearts.
+    LaunchedEffect(heartsRow, hearts, inGame, collector) {
+        heartsRow?.enabled = inGame && !collector
+        hearts?.visible = inGame && !collector
     }
     // The 3D title opens the intro in front of where the globe will be; when the game starts it
     // flies up and shrinks to sit above the score and lives bars, and stays there, following the
-    // globe's zoom like the bars. The intro never comes back, so this runs once.
-    LaunchedEffect(title, titleShape, intro) {
+    // globe's zoom like the bars. Back on the intro (the menu button), it flies home again.
+    val titleInGame = remember { booleanArrayOf(false) }
+    LaunchedEffect(title, titleShape, titleUp) {
         val entity = title?.entity ?: return@LaunchedEffect
         val shape = titleShape ?: return@LaunchedEffect
-        if (intro) return@LaunchedEffect
+        if (!titleUp) {
+            if (!titleInGame[0]) return@LaunchedEffect
+            titleInGame[0] = false
+            globeZoom?.unfollow(entity)
+            val transform = entity.components[TransformComponent::class.java]
+            val home = Vector3(0f, INTRO_TITLE_Y, INTRO_Z)
+            val from = transform?.position ?: home
+            val control = Vector3(0f, (from.y + home.y) / 2, maxOf(from.z, home.z) + TITLE_FLIGHT_BULGE)
+            val scale = transform?.scaleVector?.x ?: INTRO_SCALE
+            entity.startFlight(from, control, home, TITLE_FLIGHT_SECONDS, endScale = INTRO_SCALE, startScale = scale)
+            return@LaunchedEffect
+        }
+        titleInGame[0] = true
         val scale = barsWidthM * TITLE_WIDTH_OVER_BARS / shape.width
         val centreY = SCORE_BAR_Y + barsHalfHeight + TITLE_ABOVE_BARS + shape.halfHeight * scale
         val spot = Vector3(0f, centreY - shape.centreY * scale, TITLE_GAME_Z)
@@ -847,6 +1116,15 @@ fun HomeStage() {
                     }
                     .onFailure { Log.w(TAG, "arc glow unavailable", it) }
                     .getOrNull()
+            // The light of the burst on a hit (HitBurst.kt), likewise.
+            val burstAtlas =
+                runCatching { TextureResource.create(withContext(Dispatchers.Default) { hitBurstAtlas() }) }
+                    .onFailure { Log.w(TAG, "hit burst atlas unavailable", it) }
+                    .getOrNull()
+            val confettiColors =
+                runCatching { TextureResource.create(withContext(Dispatchers.Default) { confettiAtlas() }) }
+                    .onFailure { Log.w(TAG, "confetti colours unavailable", it) }
+                    .getOrNull()
             // The rings' glow, baked once off the main thread (Glow.kt); null if the runtime refuses it.
             val ringGlow =
                 runCatching {
@@ -868,6 +1146,12 @@ fun HomeStage() {
                     faceThePlayer(hmd)
                 }
             uiRig = ui
+            confetti =
+                confettiColors?.let { atlas ->
+                    runCatching { Confetti.create(ui, Vector3(0f, SCENE_Y, 0f), atlas) }
+                        .onFailure { Log.w(TAG, "confetti unavailable", it) }
+                        .getOrNull()
+                }
             loadEditorScene().apply {
                 components[TransformComponent::class.java]?.apply {
                     setPosition(Vector3(0f, SCENE_Y, 0f))
@@ -924,9 +1208,16 @@ fun HomeStage() {
                             .onFailure { Log.w(TAG, "miss arc unavailable", it) }
                             .getOrNull()
                     }
-                val pinTemplate = findEntity(PIN_NODE)
-                if (pinTemplate == null) Log.w(TAG, "no '$PIN_NODE' node in the scene: no pins")
-                pins = globe?.let { g -> pinTemplate?.let { GlobePins(it, g, ring = cityMarker) } }
+                pins =
+                    globe?.let { g ->
+                        val burst =
+                            burstAtlas?.let { atlas ->
+                                runCatching { HitBurst.create(g, atlas) }
+                                    .onFailure { Log.w(TAG, "hit burst unavailable", it) }
+                                    .getOrNull()
+                            }
+                        GlobePins(g, cities = cities, burst = burst)
+                    }
             }
             // The atmosphere, sized from the globe as loaded (clouds included: they are its edge).
             atmosphere =
@@ -1008,6 +1299,13 @@ fun HomeStage() {
             )
             val livesSpot = Vector3(livesBarX, SCORE_BAR_Y, SCORE_BAR_Z)
             place(LIVES_PANEL_ID, livesSpot, pitchDegrees = SCORE_BAR_PITCH_DEGREES, awayFromGlobe = UP)
+            // Collector's bar instead of the two, centred where they are as a pair.
+            place(
+                COLLECTION_PANEL_ID,
+                Vector3(0f, SCORE_BAR_Y, SCORE_BAR_Z),
+                pitchDegrees = SCORE_BAR_PITCH_DEGREES,
+                awayFromGlobe = UP,
+            )
             // The 3D hearts on a row placed and tilted just like the lives bar, following the zoom
             // the same way, so each one stands on its slot.
             val row =
@@ -1019,7 +1317,7 @@ fun HomeStage() {
                         )
                         ?.setScaleVector(Vector3(UI_SCALE))
                     baseScale = UI_SCALE
-                    enabled = !intro
+                    enabled = !intro && !collector
                     ui.addChild(this)
                     globeZoom?.follow(this, livesSpot, UP)
                 }
@@ -1035,7 +1333,7 @@ fun HomeStage() {
                                 glassPlateBitmap(
                                     (widthDp.value * PLATE_PIXELS_PER_DP).toInt(),
                                     (STATUS_BAR_HEIGHT.value * PLATE_PIXELS_PER_DP).toInt(),
-                                    PANEL_CORNER_RADIUS.value * PLATE_PIXELS_PER_DP,
+                                    PLATE_PIXELS_PER_DP,
                                 )
                             }
                         val plate =
@@ -1053,7 +1351,7 @@ fun HomeStage() {
                             widthMeters = heartWidthM,
                             lives = shownLives,
                             plate = plate,
-                        ).also { it.visible = !intro }
+                        ).also { it.visible = !intro && !collector }
                     }
                     .onFailure { Log.w(TAG, "heart model unavailable: 2D hearts instead", it) }
                     .getOrNull()
@@ -1093,23 +1391,17 @@ fun HomeStage() {
                 yawDegrees = DESCRIPTION_YAW_DEGREES,
                 awayFromGlobe = RIGHT,
             )
-            // On the left, the description's mirror image: help, with the hint opening beneath it.
+            // On the left, the description's mirror image: the clues, while a capital is asked.
             place(
-                HELP_PANEL_ID,
-                Vector3(-descriptionOffsetX, SCENE_Y + HELP_ABOVE_SCENE, SIDE_PANEL_Z),
+                HINT_PANEL_ID,
+                Vector3(-descriptionOffsetX, SCENE_Y, SIDE_PANEL_Z),
                 yawDegrees = -DESCRIPTION_YAW_DEGREES,
                 awayFromGlobe = LEFT,
             )
-            // The hint comes forward along the panels' own facing, not the room's Z — which the yaw
-            // turns away from, and would slide the hint sideways off the help panel's centre.
-            val helpYaw = Math.toRadians(-DESCRIPTION_YAW_DEGREES.toDouble())
+            // Collector's album in the same spot: it takes the clues' place while open.
             place(
-                HINT_PANEL_ID,
-                Vector3(
-                    -descriptionOffsetX + HINT_IN_FRONT_OF_HELP * sin(helpYaw).toFloat(),
-                    SCENE_Y + HELP_ABOVE_SCENE - hintBelowHelp,
-                    SIDE_PANEL_Z + HINT_IN_FRONT_OF_HELP * cos(helpYaw).toFloat(),
-                ),
+                ALBUM_PANEL_ID,
+                Vector3(-descriptionOffsetX, SCENE_Y, SIDE_PANEL_Z),
                 yawDegrees = -DESCRIPTION_YAW_DEGREES,
                 awayFromGlobe = LEFT,
             )
@@ -1130,18 +1422,21 @@ fun HomeStage() {
                     globeZoom?.follow(bar, barSpot, DOWN)
                 }
             place(CONTROL_BUTTONS_ID, Vector3(controlButtonsX, MOVE_BAR_Y, MOVE_BAR_Z), awayFromGlobe = DOWN)
+            // Collector's album button mirrors them, left of the bar.
+            place(COLLECTION_BUTTON_ID, Vector3(-collectionButtonX, MOVE_BAR_Y, MOVE_BAR_Z), awayFromGlobe = DOWN)
             place(LEAVE_CONFIRM_ID, Vector3(0f, SCENE_Y, FRONT_PANEL_Z), awayFromGlobe = FORWARD)
-            place(SETTINGS_ID, Vector3(0f, SCENE_Y, FRONT_PANEL_Z), awayFromGlobe = FORWARD)
-            // First-game tips: the welcome in front of the globe; the prompt's just above the
-            // prompt, tilted like it, pointing down at it; the globe's ones to its right, pointing
-            // left at it — where the description shows later, empty while a capital is asked.
-            place(TutorialTip.Welcome.panelId, Vector3(0f, SCENE_Y, FRONT_PANEL_Z), awayFromGlobe = FORWARD)
+            // On the intro, where the mode buttons were, and at their scale.
             place(
-                TutorialTip.Capital.panelId,
-                Vector3(0f, FIND_CITY_Y + tipAbovePrompt, FIND_CITY_Z + TIP_IN_FRONT_OF_PROMPT),
-                pitchDegrees = FIND_CITY_PITCH_DEGREES,
-                awayFromGlobe = DOWN,
+                NEW_GAME_CONFIRM_ID,
+                Vector3(0f, titleBottom - PLAY_BELOW_TITLE - newGameHalfHeight, INTRO_Z),
+                scale = INTRO_SCALE,
             )
+            place(MENU_CONFIRM_ID, Vector3(0f, SCENE_Y, FRONT_PANEL_Z), awayFromGlobe = FORWARD)
+            place(NEW_COLLECTION_CONFIRM_ID, Vector3(0f, SCENE_Y, FRONT_PANEL_Z), awayFromGlobe = FORWARD)
+            place(SETTINGS_ID, Vector3(0f, SCENE_Y, FRONT_PANEL_Z), awayFromGlobe = FORWARD)
+            // First-use tips: the welcome in front of the globe; the globe's ones to its right,
+            // pointing left at it — where the description shows later, empty while a capital is asked.
+            place(TutorialTip.Welcome.panelId, Vector3(0f, SCENE_Y, FRONT_PANEL_Z), awayFromGlobe = FORWARD)
             for (globeTip in listOf(TutorialTip.Spin, TutorialTip.Guess, TutorialTip.Pinch)) {
                 place(
                     globeTip.panelId,
@@ -1152,120 +1447,261 @@ fun HomeStage() {
             }
         },
         attachments = {
-            val current = game
+            // Every panel draws through its motion's layer, so pops and bounces never touch its entity's scale.
+            // A hidden panel composes nothing (see composedPanels), but for ALWAYS_COMPOSED_IDS.
+            fun AttachmentPanelBuilder.panel(id: String, content: @Composable () -> Unit) =
+                AttachmentPanel(id = id) {
+                    if (id in ALWAYS_COMPOSED_IDS || id in composedPanels) MotionLayer(motion(id), content)
+                }
+            // The game the panels show (see shownGame), so they leave showing what they showed.
+            val current = shownGame
             val city = current?.city ?: cities.first()
             val over = current?.stage as? Stage.Over
+            // Where the card's "More info" leads.
+            val moreInfoUrl = moreInfoUrl(revealedCity ?: city, language, articleLinks)
 
-            AttachmentPanel(id = PLAY_BUTTON_ID) {
-                IntroPlayButton(
-                    onPlay = {
+            // A new game of [mode]; a saved one waiting is replaced (asked first, see newGameAsked).
+            val startGame = { mode: GameMode ->
+                closeDialogs()
+                forgetSavedGame()
+                val best = prefs.getInt(PREF_BEST_SCORE, 0)
+                when (mode) {
+                    GameMode.Classic -> game = newGame(cities, best)
+                    GameMode.Collector -> game = newCollectorGame(cities, loadCollection(), best)
+                }
+            }
+            val pickMode = { mode: GameMode ->
+                sounds.play(QuizSound.Tap)
+                if (savedGame != null) {
+                    closeDialogs()
+                    newGameAsked = mode
+                } else startGame(mode)
+            }
+            panel(id = PLAY_BUTTON_ID) {
+                // Continue forgets the saved game at once, while the buttons are still popping out:
+                // they leave as they were, or Classic and Collector would show alone for a moment.
+                var introSavedMode by remember { mutableStateOf(savedMode) }
+                if (game == null) introSavedMode = savedMode
+                IntroModeButtons(
+                    saved = introSavedMode,
+                    onContinue = {
                         sounds.play(QuizSound.Tap)
-                        game = newGame(cities, prefs.getInt(PREF_BEST_SCORE, 0))
+                        // Picked up, it is no longer saved: leaving again asks again.
+                        val restored =
+                            savedGame?.let { restoreGame(it, cities, loadCollection(), prefs.getInt(PREF_BEST_SCORE, 0)) }
+                        if (restored == null) Log.w(TAG, "saved game unreadable, dropped")
+                        forgetSavedGame()
+                        game = restored
+                    },
+                    onClassic = { pickMode(GameMode.Classic) },
+                    onCollector = { pickMode(GameMode.Collector) },
+                )
+            }
+            panel(id = NEW_GAME_CONFIRM_ID) {
+                NewGameConfirmPanel(
+                    onKeep = {
+                        sounds.play(QuizSound.Tap)
+                        newGameAsked = null
+                    },
+                    onStartNew = {
+                        sounds.play(QuizSound.Tap)
+                        newGameAsked?.let(startGame)
+                    },
+                )
+            }
+            panel(id = SCORE_PANEL_ID) {
+                ScorePanel(
+                    score = shownScore,
+                    // The record stays as it was until the game ends; then it catches up with the points.
+                    bestScore =
+                        if (current?.stage is Stage.Over) maxOf(current.startingBest, shownScore)
+                        else current?.startingBest ?: 0,
+                )
+            }
+            panel(id = LIVES_PANEL_ID) { LivesPanel(lives = shownLives, heartsIn3D = hearts != null) }
+            panel(id = COLLECTION_PANEL_ID) {
+                CollectionStatusPanel(
+                    width = barsWidth,
+                    found = shownCollection.size,
+                    total = cities.size,
+                    gold = shownCollection.gold,
+                )
+            }
+            panel(id = COLLECTION_BUTTON_ID) {
+                CollectionButtonPanel(
+                    // Opens the album, or closes it if it is open.
+                    onOpen = {
+                        sounds.play(QuizSound.Tap)
+                        val open = !albumOpen
+                        closeDialogs()
+                        albumOpen = open
                     }
                 )
             }
-            AttachmentPanel(id = SCORE_PANEL_ID) {
-                ScorePanel(
-                    score = shownScore,
-                    // The best score catches up with the points too, not ahead of them.
-                    bestScore = maxOf(current?.startingBest ?: 0, shownScore),
+            panel(id = ALBUM_PANEL_ID) {
+                CollectionAlbumPanel(
+                    // Live, not the bar's catching-up counts: the album is read between capitals.
+                    collection = current?.collection ?: CapitalCollection(),
+                    cities = cities,
+                    closeLabel = strings.done,
+                    onClose = {
+                        sounds.play(QuizSound.Tap)
+                        albumOpen = false
+                    },
                 )
             }
-            AttachmentPanel(id = LIVES_PANEL_ID) { LivesPanel(lives = shownLives, heartsIn3D = hearts != null) }
-            AttachmentPanel(id = POINTS_PANEL_ID) { PointsPopup(pointsWon) }
-            AttachmentPanel(id = LIFE_LOST_PANEL_ID) { LifeLostPopup() }
-            AttachmentPanel(id = LIFE_GAINED_PANEL_ID) { LifeGainedPopup(livesGained) { heartWidth = it } }
-            AttachmentPanel(id = STREAK_PANEL_ID) { StreakPopup(streakCallout, streakAlpha.value) }
-            AttachmentPanel(id = FIND_CITY_PANEL_ID) {
+            panel(id = POINTS_PANEL_ID) { PointsPopup(pointsWon) }
+            panel(id = LIFE_LOST_PANEL_ID) { LifeLostPopup() }
+            panel(id = LIFE_GAINED_PANEL_ID) { LifeGainedPopup(livesGained) { heartWidth = it } }
+            panel(id = STREAK_PANEL_ID) { StreakPopup(streakCallout) }
+            panel(id = FIND_CITY_PANEL_ID) {
                 FindCityPanel(
                     city = city,
-                    points = city.difficulty.points,
-                    showHint = showHint,
-                )
-            }
-            AttachmentPanel(id = HIT_PANEL_ID) {
-                HitPanel(distanceKm = revealedDistanceKm)
-            }
-            AttachmentPanel(id = MISS_PANEL_ID) {
-                MissPanel(distanceKm = revealedDistanceKm)
-            }
-            AttachmentPanel(id = DESCRIPTION_PANEL_ID) {
-                CapitalDescriptionPanel(revealedCity ?: city)
-            }
-            AttachmentPanel(id = NEXT_BUTTON_ID) {
-                NextCapitalButton(onNext = nextCapital)
-            }
-            AttachmentPanel(id = GAME_OVER_PANEL_ID) {
-                GameOverPanel(
-                    won = over?.won == true,
-                    score = current?.score ?: 0,
-                    newBest = over?.newBest == true,
-                    hits = current?.hits ?: 0,
-                    misses = current?.misses ?: 0,
-                    hintsUsed = current?.hintsUsed ?: 0,
-                )
-            }
-            AttachmentPanel(id = PLAY_AGAIN_BUTTON_ID) { PlayAgainButton(onPlayAgain = playAgain) }
-            AttachmentPanel(id = HELP_PANEL_ID) {
-                HelpPanel(
-                    showBorders = showBorders,
-                    onShowBordersChange = {
-                        sounds.play(QuizSound.Tap)
-                        showBorders = it
-                    },
-                    showContinents = showContinents,
-                    onShowContinentsChange = {
-                        sounds.play(QuizSound.Tap)
-                        showContinents = it
-                    },
-                    cloudsOpacity = cloudsOpacity,
-                    onCloudsOpacityChange = { cloudsOpacity = it },
-                    onCloudsOpacitySet = { sounds.play(QuizSound.Tap) },
-                    hitRadiusKm = hitRadiusKm,
-                    onHitRadiusChange = { hitRadiusKm = it },
-                    onHitRadiusSet = { sounds.play(QuizSound.Tap) },
+                    points = city.difficulty.points.takeUnless { shownCollector },
                     // Clues open one at a time while a capital is asked, each lowering what it scores.
                     nextClueCost = current?.takeIf { it.stage == Stage.Asking }?.nextClueCost,
                     allCluesOpen = cluesOpened >= MAX_CLUES,
+                    collector = shownCollector,
+                    clueCostsGold = current?.cluesCostGold == true,
                     onShowClue = {
+                        // The clues open where the album is.
+                        albumOpen = false
                         val before = game
                         game = game?.openClue()
                         if (game !== before) sounds.play(QuizSound.Hint)
                     },
                 )
             }
-            AttachmentPanel(id = HINT_PANEL_ID) { HintPanel(city, cluesOpened) }
-            for (each in TutorialTip.entries) {
-                AttachmentPanel(id = each.panelId) { TutorialTipPanel(each) }
+            panel(id = HIT_PANEL_ID) {
+                HitPanel(distanceKm = revealedDistanceKm)
             }
-            AttachmentPanel(id = CONTROL_BUTTONS_ID) {
-                ControlButtonsPanel(
-                    onSettings = {
+            panel(id = MISS_PANEL_ID) {
+                MissPanel(distanceKm = revealedDistanceKm)
+            }
+            panel(id = DESCRIPTION_PANEL_ID) {
+                CapitalDescriptionPanel(
+                    city = revealedCity ?: city,
+                    onMoreInfo = {
                         sounds.play(QuizSound.Tap)
-                        leaveAsked = false
-                        settingsOpen = true
-                    },
-                    onLeave = {
-                        sounds.play(QuizSound.Tap)
-                        settingsOpen = false
+                        closeDialogs()
+                        leaveReason = LeaveReason.Article
                         leaveAsked = true
                     },
                 )
             }
-            AttachmentPanel(id = LEAVE_CONFIRM_ID) {
+            panel(id = NEXT_BUTTON_ID) {
+                NextCapitalButton(onNext = nextCapital)
+            }
+            panel(id = GAME_OVER_PANEL_ID) {
+                if (shownCollector) {
+                    CollectionCompletePanel(total = cities.size, gold = current?.collection?.gold ?: 0)
+                } else {
+                    GameOverPanel(
+                        won = over?.won == true,
+                        score = current?.score ?: 0,
+                        newBest = over?.newBest == true,
+                        hits = current?.hits ?: 0,
+                        misses = current?.misses ?: 0,
+                        hintsUsed = current?.hintsUsed ?: 0,
+                    )
+                }
+            }
+            panel(id = PLAY_AGAIN_BUTTON_ID) {
+                if (shownCollector) PlayAgainButton(onPlayAgain = playAgain, label = strings.newCollection)
+                else PlayAgainButton(onPlayAgain = playAgain)
+            }
+            panel(id = HINT_PANEL_ID) { HintPanel(city, cluesOpened) }
+            for (each in TutorialTip.entries) {
+                panel(id = each.panelId) {
+                    TutorialTipPanel(each) {
+                        sounds.play(QuizSound.Tap)
+                        welcomeConfirms++
+                    }
+                }
+            }
+            panel(id = CONTROL_BUTTONS_ID) {
+                ControlButtonsPanel(
+                    onMenu = askMenu,
+                    onSettings = {
+                        sounds.play(QuizSound.Tap)
+                        closeDialogs()
+                        settingsOpen = true
+                    },
+                    onLeave = {
+                        sounds.play(QuizSound.Tap)
+                        closeDialogs()
+                        leaveReason = LeaveReason.Quit
+                        leaveAsked = true
+                    },
+                )
+            }
+            panel(id = MENU_CONFIRM_ID) {
+                MenuConfirmPanel(
+                    // A game with something left to play can be kept for the intro's "Continue".
+                    canSave = current?.savable() != null,
+                    collector = shownCollector,
+                    onStay = {
+                        sounds.play(QuizSound.Tap)
+                        menuAsked = false
+                    },
+                    onMenu = { save ->
+                        sounds.play(QuizSound.Tap)
+                        goToMenu(save)
+                    },
+                )
+            }
+            panel(id = NEW_COLLECTION_CONFIRM_ID) {
+                NewCollectionConfirmPanel(
+                    count = current?.collection?.size ?: 0,
+                    onKeep = {
+                        sounds.play(QuizSound.Tap)
+                        newCollectionAsked = false
+                    },
+                    onErase = eraseCollection,
+                )
+            }
+            panel(id = LEAVE_CONFIRM_ID) {
                 LeaveConfirmPanel(
+                    reason = leaveReason,
+                    // A game with something left to play can be kept for next time.
+                    canSave = current?.savable() != null,
+                    collector = shownCollector,
                     onStay = {
                         sounds.play(QuizSound.Tap)
                         leaveAsked = false
                     },
-                    onLeave = leave,
+                    onLeave = { save -> leave(save, if (leaveReason == LeaveReason.Article) moreInfoUrl else null) },
                 )
             }
-            AttachmentPanel(id = SETTINGS_ID) {
+            panel(id = SETTINGS_ID) {
                 SettingsPanel(
                     onLanguage = {
                         sounds.play(QuizSound.Tap)
                         languageSetting.choose(it)
+                    },
+                    showBorders = showBorders,
+                    onShowBordersChange = {
+                        sounds.play(QuizSound.Tap)
+                        showBorders = it
+                        saveGlobeSettings()
+                    },
+                    showContinents = showContinents,
+                    onShowContinentsChange = {
+                        sounds.play(QuizSound.Tap)
+                        showContinents = it
+                        saveGlobeSettings()
+                    },
+                    cloudsOpacity = cloudsOpacity,
+                    onCloudsOpacityChange = { cloudsOpacity = it },
+                    onCloudsOpacitySet = {
+                        saveGlobeSettings()
+                        sounds.play(QuizSound.Tap)
+                    },
+                    hitRadiusKm = hitRadiusKm,
+                    onHitRadiusChange = { hitRadiusKm = it.coerceIn(MIN_HIT_RADIUS_KM, MAX_HIT_RADIUS_KM) },
+                    onHitRadiusSet = {
+                        saveGlobeSettings()
+                        sounds.play(QuizSound.Tap)
                     },
                     musicVolume = audio.music,
                     onMusicVolume = { audio.music = it },
@@ -1279,12 +1715,13 @@ fun HomeStage() {
                     },
                     onResetTutorial = {
                         sounds.play(QuizSound.Tap)
-                        prefs.edit().remove(PREF_TIPS_SEEN).apply()
+                        prefs.edit().remove(PREF_TIPS_STEP).remove(PREF_TIPS_SEEN_LEGACY).apply()
                         settingsOpen = false
                         tipsRun++
                     },
                     onDone = {
                         sounds.play(QuizSound.Tap)
+                        audio.save()
                         settingsOpen = false
                     },
                 )
@@ -1301,9 +1738,6 @@ private const val PLATE_PIXELS_PER_DP = 4f
 /** The rings' glow texture, in pixels: small, it is a soft blur. */
 private const val RING_GLOW_TEXTURE_SIZE = 128
 
-/** For how many capitals, per app session, the find-city prompt explains how to answer. */
-private const val HINT_ROUNDS = 3
-
 private val POP_PANEL_IDS =
     setOf(
         PLAY_BUTTON_ID,
@@ -1314,77 +1748,47 @@ private val POP_PANEL_IDS =
         NEXT_BUTTON_ID,
         GAME_OVER_PANEL_ID,
         PLAY_AGAIN_BUTTON_ID,
-        HELP_PANEL_ID,
         HINT_PANEL_ID,
         LEAVE_CONFIRM_ID,
         SETTINGS_ID,
+        ALBUM_PANEL_ID,
+        MENU_CONFIRM_ID,
+        NEW_COLLECTION_CONFIRM_ID,
     ) + TutorialTip.entries.map { it.panelId }
+
+/** The badges that pop up over the globe and fly to the bars; they come and go on their own. */
+/**
+ * Panels composed even while hidden: the badges, whose flight is set up before they show, and
+ * Settings, whose first composition (sliders, two columns of text) is slow enough to show on opening,
+ * while what it reads hardly ever changes during a game.
+ */
+private val ALWAYS_COMPOSED_IDS by lazy { BADGE_PANEL_IDS + SETTINGS_ID }
+
+private val BADGE_PANEL_IDS =
+    setOf(POINTS_PANEL_ID, LIFE_LOST_PANEL_ID, LIFE_GAINED_PANEL_ID, STREAK_PANEL_ID)
 
 /** The panel showing a first-game tip. */
 private val TutorialTip.panelId: String
     get() = "tutorial_tip_${name.lowercase()}"
 
-// The first-game tips: how long the timed ones stay up, how long after the second capital's prompt
-// the pinch tip comes, and how long that one waits for a pinch before giving up.
-private const val TIP_WELCOME_MS = 3500L
-private const val TIP_CAPITAL_MS = 4500L
+/** How long after the second capital's prompt the pinch tip comes. */
 private const val TIP_PINCH_DELAY_MS = 800L
-private const val TIP_PINCH_MS = 10_000L
 
-/** Whether the player has had the first-game tips, in the preferences. */
-private const val PREF_TIPS_SEEN = "tutorial_tips_seen"
+/** How many of the first-use tips the player has been through, in the preferences. */
+private const val PREF_TIPS_STEP = "tutorial_step"
 
-/**
- * How far above the prompt's centre the prompt's tip sits: about half the prompt, a gap, and half
- * the tip with its arrow. Tune if the two touch or drift apart.
- */
-private val TIP_ABOVE_PROMPT = 230.dp
+/** What older installs kept instead: whether the tips had been seen. */
+private const val PREF_TIPS_SEEN_LEGACY = "tutorial_tips_seen"
 
-/** How far in front of the prompt its tip floats, in meters, so it stays clear of the globe. */
-private const val TIP_IN_FRONT_OF_PROMPT = 0.08f
+
 
 /** Clearance between the globe's centre line and the inner edge of the globe's tips. */
 private val TIP_GAP = 510.dp
 
 /**
- * The pop of a hit/miss card, as (scale, seconds, easing) steps played one after another from
- * [POP_SMALL]: an overshoot past full size, a dip below it, then settling — a springy, game-like
- * entrance. The exit plays the same steps backwards.
- */
-private const val POP_SMALL = 0.4f
-private val POP_STEPS =
-    listOf(
-        Triple(1.12f, 0.18f, EaseType.EASE_OUT_CUBIC),
-        Triple(0.96f, 0.12f, EaseType.EASE_INOUT),
-        Triple(1f, 0.10f, EaseType.EASE_OUT),
-    )
-private val POP_MILLIS = (POP_STEPS.sumOf { it.second.toDouble() } * 1000).toLong()
-
-/** Pops an (enabled) panel in, from [POP_SMALL] to full size. */
-private fun Entity.popIn() {
-    val ok = playScaleSteps(POP_SMALL, POP_STEPS)
-    // No animation is no reason to leave the card shrunk.
-    if (!ok) components[TransformComponent::class.java]?.scaleVector = Vector3(baseScale)
-}
-
-/**
- * Pops an (enabled) panel out: the pop-in run backwards, from full size down to [POP_SMALL].
- * Returns false if the animation could not start; the caller then just hides the panel.
- */
-private fun Entity.popOut(): Boolean {
-    // Walk the steps backwards: each one now heads for the scale the previous step started from,
-    // over the same time, with its easing mirrored.
-    val starts = listOf(POP_SMALL) + POP_STEPS.map { it.first }.dropLast(1)
-    val reversed =
-        POP_STEPS.indices.reversed().map { i ->
-            Triple(starts[i], POP_STEPS[i].second, POP_STEPS[i].third.mirrored())
-        }
-    return playScaleSteps(POP_STEPS.last().first, reversed)
-}
-
-/**
  * Plays [steps] on this entity's scale, one after another from [from], with the SDK's tween
  * animations in a sequence. Scales are relative to the entity's [baseScale] (1 is its full size).
+ * For 3D entities only: a panel's is never animated (see [PanelMotion]).
  * Sets [from] first, so no frame shows the old size. The entity must already be enabled — the
  * SDK will not animate a disabled one. Returns whether it is playing.
  */
@@ -1444,15 +1848,20 @@ private fun Entity.aboveTap(area: Entity, rig: Entity?, lat: Double, lon: Double
  * cards, hold so it can be read, then fly along an arc to [end] while shrinking, and hide it.
  * [visible] keeps the panel visibility state in step. Returns once it has landed.
  */
-private suspend fun Entity.popHoldFly(start: Vector3, end: Vector3, visible: (Boolean) -> Unit) {
+private suspend fun Entity.popHoldFly(start: Vector3, end: Vector3, motion: PanelMotion, visible: (Boolean) -> Unit) {
     val control = Vector3((start.x + end.x) / 2, (start.y + end.y) / 2 + POINTS_ARC_LIFT, (start.z + end.z) / 2)
-    components[TransformComponent::class.java]?.position = start
+    components[TransformComponent::class.java]?.apply {
+        position = start
+        scaleVector = Vector3(baseScale) // Its full size, for good: only its content shrinks.
+    }
+    motion.scale.snapTo(POP_SMALL)
     visible(true)
-    enabled = true // Before animating: the SDK will not animate a disabled entity.
-    playScaleSteps(POP_SMALL, POP_STEPS)
-    delay(POP_MILLIS + POINTS_HOLD_MS)
-    startFlight(start, control, end, POINTS_FLY_SECONDS, endScale = baseScale * POINTS_END_SCALE, startScale = baseScale)
-    delay((POINTS_FLY_SECONDS * 1000).toLong())
+    enabled = true
+    motion.pop()
+    delay(POINTS_HOLD_MS)
+    // It moves in ECS, and shrinks in its layer over the same time and curve.
+    startFlight(start, control, end, POINTS_FLY_SECONDS)
+    motion.scale.animateTo(POINTS_END_SCALE, tween((POINTS_FLY_SECONDS * 1000).toInt(), easing = FastOutSlowInEasing))
     visible(false)
     enabled = false
 }
@@ -1481,19 +1890,10 @@ private const val STREAK_FADE_DELAY_MS = 500L
 private const val STREAK_FADE_MS = 700
 private const val STREAK_END_SCALE = 1.1f
 
-/** The score bar's little bounce when the points land. */
-private val SCORE_BUMP_STEPS =
-    listOf(Triple(1.08f, 0.1f, EaseType.EASE_OUT), Triple(1f, 0.15f, EaseType.EASE_INOUT))
+/** The 3D hearts' bounce when a life is won back: the lives bar's own ([PanelMotion.bump]). */
+private val HEARTS_BUMP_STEPS =
+    listOf(Triple(BUMP_LOW, 0.1f, EaseType.EASE_OUT), Triple(1f, 0.15f, EaseType.EASE_INOUT))
 
-/** The same curve played backwards: easing out becomes easing in, and vice versa. */
-private fun EaseType.mirrored(): EaseType =
-    when (this) {
-        EaseType.EASE_IN -> EaseType.EASE_OUT
-        EaseType.EASE_OUT -> EaseType.EASE_IN
-        EaseType.EASE_IN_CUBIC -> EaseType.EASE_OUT_CUBIC
-        EaseType.EASE_OUT_CUBIC -> EaseType.EASE_IN_CUBIC
-        else -> this
-    }
 
 /**
  * After the last life is lost, how long the rings and the arc stay on their own — the "−♥" lands on
@@ -1509,10 +1909,22 @@ private const val RESULT_REVEAL_DELAY_MS = 900L
 
 private const val PREFS_NAME = "capital_quest"
 private const val PREF_BEST_SCORE = "best_score"
+// The globe's settings (see showBorders in HomeStage).
+private const val PREF_SHOW_BORDERS = "show_borders"
+private const val PREF_SHOW_CONTINENTS = "show_continents"
+private const val PREF_CLOUDS_OPACITY = "clouds_opacity"
+private const val PREF_HIT_RADIUS_KM = "hit_radius_km"
+// Collector's collection: the ids of every capital collected, and of the gold ones among them.
+private const val PREF_COLLECTED = "collected"
+private const val PREF_SAVED_GAME = "saved_game"
+private const val PREF_COLLECTED_GOLD = "collected_gold"
 
 private const val PLAY_BUTTON_ID = "intro_play_button"
 private const val SCORE_PANEL_ID = "score_panel"
 private const val LIVES_PANEL_ID = "lives_panel"
+private const val COLLECTION_PANEL_ID = "collection_panel"
+private const val COLLECTION_BUTTON_ID = "collection_button"
+private const val ALBUM_PANEL_ID = "collection_album"
 private const val FIND_CITY_PANEL_ID = "find_city_panel"
 private const val HIT_PANEL_ID = "hit_panel"
 private const val MISS_PANEL_ID = "miss_panel"
@@ -1524,7 +1936,6 @@ private const val LIFE_GAINED_PANEL_ID = "life_gained_panel"
 private const val STREAK_PANEL_ID = "streak_panel"
 private const val GAME_OVER_PANEL_ID = "game_over_panel"
 private const val PLAY_AGAIN_BUTTON_ID = "play_again_button"
-private const val HELP_PANEL_ID = "help_panel"
 
 private const val HINT_PANEL_ID = "hint_panel"
 private const val CONTROL_BUTTONS_ID = "control_buttons"
@@ -1532,6 +1943,9 @@ private const val CONTROL_BUTTONS_ID = "control_buttons"
 /** Space between the move bar's right end and the first round button. */
 private val CONTROL_BUTTONS_GAP = 12.dp
 private const val LEAVE_CONFIRM_ID = "leave_confirm"
+private const val MENU_CONFIRM_ID = "menu_confirm"
+private const val NEW_GAME_CONFIRM_ID = "new_game_confirm"
+private const val NEW_COLLECTION_CONFIRM_ID = "new_collection_confirm"
 private const val SETTINGS_ID = "settings"
 
 /**
@@ -1571,20 +1985,11 @@ private val FORWARD = Vector3(0f, 0f, 1.3f)
 private const val BORDERS_NODE = "Borders"
 
 
-/**
- * How far below the help panel's centre the hint panel's centre sits: about half the help panel
- * plus a gap plus half the hint. Tune if the two touch or drift apart.
- */
-private val HINT_BELOW_HELP = 440.dp
-
-/** How far above the globe's centre the help panel's centre sits, in meters; the hint follows it. */
-private const val HELP_ABOVE_SCENE = 0.1f
-
-/** How far in front of the help panel the hint panel floats, in meters. */
-private const val HINT_IN_FRONT_OF_HELP = 0.05f
-
 /** Which end-of-game panels are up. */
 private enum class EndStep { None, Card, CardAndButton }
+
+/** What is on screen: the intro, the game, or the way from one to the other. */
+private enum class Phase { Intro, ToGame, Game, ToIntro }
 
 /**
  * How far below the game-over card's centre the Play Again button sits — clear of the card's
@@ -1611,13 +2016,13 @@ private const val FIND_CITY_PITCH_DEGREES = -15f
  * How far above the description panel's centre the hit/miss card's centre sits: about half the
  * description (with its button) plus half the card plus a gap. Tune if the two touch or drift apart.
  */
-private val RESULT_ABOVE_DESCRIPTION = 290.dp
+private val RESULT_ABOVE_DESCRIPTION = 320.dp
 
 /**
  * How far below the description panel's centre the Next button's centre sits: about half the
  * description plus a gap plus half the button. Tune if the two touch or drift apart.
  */
-private val NEXT_BELOW_DESCRIPTION = 220.dp
+private val NEXT_BELOW_DESCRIPTION = 250.dp
 
 /** Height of the score bar's centre, in meters — above the globe. */
 private const val SCORE_BAR_Y = 0.46f
@@ -1696,6 +2101,9 @@ private const val PLAY_BELOW_TITLE = 0.05f
 /** Half the Play button's height as authored (its padding plus a line of text), before [INTRO_SCALE]. */
 private val PLAY_BUTTON_HALF_HEIGHT = 46.dp
 
+/** About half the new-game question's height, so it hangs under the title like the buttons it replaces. */
+private val NEW_GAME_CONFIRM_HALF_HEIGHT = 120.dp
+
 /** Half the title's height, assumed only when its bounds cannot be measured. */
 private const val TITLE_FALLBACK_HALF_HEIGHT = 0.1f
 
@@ -1724,4 +2132,3 @@ private var Entity.baseScale: Float
 
 /** How much larger than authored the intro is drawn — the 3D title and the Play button alike. */
 private const val INTRO_SCALE = 1.3f
-
