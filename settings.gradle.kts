@@ -29,6 +29,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "capitalquest"
+rootProject.name = "pico-vibelab-capital-quest"
 include(":app")
-include(":editor-asset")

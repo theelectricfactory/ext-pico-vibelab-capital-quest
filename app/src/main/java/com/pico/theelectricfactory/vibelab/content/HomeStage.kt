@@ -85,7 +85,7 @@ import kotlinx.coroutines.launch
  * the two lambdas. Positions are in **meters**, and an [AttachmentPanel] declared without a `size`
  * wraps its content, so a panel's real size comes from Compose.
  *
- * The scene comes from the `:editor-asset` module — see [loadEditorScene].
+ * The scene comes from the packed `editor-asset.bundle` — see [loadEditorScene].
  *
  * The game itself is a [GameState] (`QuizGame.kt`): null on the intro, then replaced on every
  * guess, continue and replay. Which panels show follows from it alone. Panels stay stateless.

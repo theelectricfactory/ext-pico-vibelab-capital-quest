@@ -6,5 +6,9 @@
 # Project library
 .Library
 
-# Per-user Editor settings
-UserSettings/
+# Per-user settings. EditorContainerSettings.json and EditorEnvSettings.json are
+# deliberately NOT ignored — those are per-project, not per-user.
+UserSettings/EditorSceneSettings.yaml
+UserSettings/EditorUserSettings.yaml
+UserSettings/EditorViewportSettings.yaml
+UserSettings/history.json

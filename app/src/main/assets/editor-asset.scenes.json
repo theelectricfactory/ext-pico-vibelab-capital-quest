@@ -1,0 +1,2171 @@
+{
+  "activeScenePath": "Sources/Scenes/MyScene.usda",
+  "detail": "full",
+  "scenes": [
+    {
+      "bundlePath": "Sources/Scenes/MyScene.usda",
+      "container": {
+        "appContainer": "Stage",
+        "bounded": false,
+        "contentHost": null,
+        "coordinateSystem": "right-handed, meters",
+        "editorType": "Stage",
+        "isDefault": false,
+        "showUISample": false,
+        "sizeDp": null,
+        "sizeMeters": null,
+        "source": "editor-viewport-container-settings",
+        "spaceRequirement": "FullSpace",
+        "unit": "DevicePoint",
+        "usageHint": "Use Stage for immersive unbounded 3D content."
+      },
+      "entities": [
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe",
+          "name": "Globe",
+          "parentPath": "Root",
+          "path": "Root/Globe",
+          "protocolEntityId": "entity_294985002498654322",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.7071067094802856,
+              0,
+              0,
+              0.7071068286895752
+            ],
+            "scale": [
+              0.699999988079071,
+              0.699999988079071,
+              0.699999988079071
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/Globe",
+          "name": "Globe",
+          "parentPath": "Root/Globe",
+          "path": "Root/Globe/Globe",
+          "protocolEntityId": "entity_294985002498654323",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/Globe/Globe",
+          "name": "Globe",
+          "parentPath": "Root/Globe/Globe",
+          "path": "Root/Globe/Globe/Globe",
+          "protocolEntityId": "entity_294985002498654324",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/_materials",
+          "name": "_materials",
+          "parentPath": "Root/Globe",
+          "path": "Root/Globe/_materials",
+          "protocolEntityId": "entity_294985002498654325",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/_materials/Globe_mat",
+          "name": "Globe_mat",
+          "parentPath": "Root/Globe/_materials",
+          "path": "Root/Globe/_materials/Globe_mat",
+          "protocolEntityId": "entity_294985002498654326",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/Borders",
+          "name": "Borders",
+          "parentPath": "Root/Globe",
+          "path": "Root/Globe/Borders",
+          "protocolEntityId": "entity_294985002498654327",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.0010000467300415,
+              1.0010000467300415,
+              1.0010000467300415
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/Borders/Globe",
+          "name": "Globe",
+          "parentPath": "Root/Globe/Borders",
+          "path": "Root/Globe/Borders/Globe",
+          "protocolEntityId": "entity_294985002498654328",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/Borders/Globe/Globe",
+          "name": "Globe",
+          "parentPath": "Root/Globe/Borders/Globe",
+          "path": "Root/Globe/Borders/Globe/Globe",
+          "protocolEntityId": "entity_294985002498654329",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/Borders/_materials",
+          "name": "_materials",
+          "parentPath": "Root/Globe/Borders",
+          "path": "Root/Globe/Borders/_materials",
+          "protocolEntityId": "entity_294985002498654330",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/Borders/_materials/Globe_mat",
+          "name": "Globe_mat",
+          "parentPath": "Root/Globe/Borders/_materials",
+          "path": "Root/Globe/Borders/_materials/Globe_mat",
+          "protocolEntityId": "entity_294985002498654331",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/clouds",
+          "name": "clouds",
+          "parentPath": "Root/Globe",
+          "path": "Root/Globe/clouds",
+          "protocolEntityId": "entity_294985002498654332",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0.0003452669770922512,
+              0,
+              0,
+              0.9999999403953552
+            ],
+            "scale": [
+              1.0299999713897705,
+              1.0299999713897705,
+              1.0299999713897705
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/clouds/Globe",
+          "name": "Globe",
+          "parentPath": "Root/Globe/clouds",
+          "path": "Root/Globe/clouds/Globe",
+          "protocolEntityId": "entity_294985002498654333",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/clouds/Globe/Globe",
+          "name": "Globe",
+          "parentPath": "Root/Globe/clouds/Globe",
+          "path": "Root/Globe/clouds/Globe/Globe",
+          "protocolEntityId": "entity_294985002498654334",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/clouds/_materials",
+          "name": "_materials",
+          "parentPath": "Root/Globe/clouds",
+          "path": "Root/Globe/clouds/_materials",
+          "protocolEntityId": "entity_294985002498654335",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/clouds/_materials/Globe_mat",
+          "name": "Globe_mat",
+          "parentPath": "Root/Globe/clouds/_materials",
+          "path": "Root/Globe/clouds/_materials/Globe_mat",
+          "protocolEntityId": "entity_294985002498654336",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/CityMarker",
+          "name": "CityMarker",
+          "parentPath": "Root/Globe",
+          "path": "Root/Globe/CityMarker",
+          "protocolEntityId": "entity_294985002498654337",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/CityMarker/Materials",
+          "name": "Materials",
+          "parentPath": "Root/Globe/CityMarker",
+          "path": "Root/Globe/CityMarker/Materials",
+          "protocolEntityId": "entity_294985002498654338",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/CityMarker/Materials/CityMarker_mat",
+          "name": "CityMarker_mat",
+          "parentPath": "Root/Globe/CityMarker/Materials",
+          "path": "Root/Globe/CityMarker/Materials/CityMarker_mat",
+          "protocolEntityId": "entity_294985002498654339",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/CityMarker/CityMarker",
+          "name": "CityMarker",
+          "parentPath": "Root/Globe/CityMarker",
+          "path": "Root/Globe/CityMarker/CityMarker",
+          "protocolEntityId": "entity_294985002498654340",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/TapMarker",
+          "name": "TapMarker",
+          "parentPath": "Root/Globe",
+          "path": "Root/Globe/TapMarker",
+          "protocolEntityId": "entity_294985002498654341",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0.7071067094802856,
+              0,
+              0,
+              0.7071068286895752
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/TapMarker/Materials",
+          "name": "Materials",
+          "parentPath": "Root/Globe/TapMarker",
+          "path": "Root/Globe/TapMarker/Materials",
+          "protocolEntityId": "entity_294985002498654342",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/TapMarker/Materials/TapMarker_mat",
+          "name": "TapMarker_mat",
+          "parentPath": "Root/Globe/TapMarker/Materials",
+          "path": "Root/Globe/TapMarker/Materials/TapMarker_mat",
+          "protocolEntityId": "entity_294985002498654343",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/TapMarker/TapMarker",
+          "name": "TapMarker",
+          "parentPath": "Root/Globe/TapMarker",
+          "path": "Root/Globe/TapMarker/TapMarker",
+          "protocolEntityId": "entity_294985002498654344",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/GazeMarker",
+          "name": "GazeMarker",
+          "parentPath": "Root/Globe",
+          "path": "Root/Globe/GazeMarker",
+          "protocolEntityId": "entity_294985002498654345",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0.00034526700619608164,
+              0,
+              0,
+              0.9999999403953552
+            ],
+            "scale": [
+              1,
+              0.9999999403953552,
+              0.9999999403953552
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/GazeMarker/Materials",
+          "name": "Materials",
+          "parentPath": "Root/Globe/GazeMarker",
+          "path": "Root/Globe/GazeMarker/Materials",
+          "protocolEntityId": "entity_294985002498654346",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/GazeMarker/Materials/CityMarker_mat",
+          "name": "CityMarker_mat",
+          "parentPath": "Root/Globe/GazeMarker/Materials",
+          "path": "Root/Globe/GazeMarker/Materials/CityMarker_mat",
+          "protocolEntityId": "entity_294985002498654347",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/Globe/GazeMarker/CityMarker",
+          "name": "CityMarker",
+          "parentPath": "Root/Globe/GazeMarker",
+          "path": "Root/Globe/GazeMarker/CityMarker",
+          "protocolEntityId": "entity_294985002498654348",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin",
+          "name": "pin",
+          "parentPath": "Root",
+          "path": "Root/pin",
+          "protocolEntityId": "entity_294985002498654349",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin/Pin",
+          "name": "Pin",
+          "parentPath": "Root/pin",
+          "path": "Root/pin/Pin",
+          "protocolEntityId": "entity_294985002498654350",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin/Pin/Pin_Head",
+          "name": "Pin_Head",
+          "parentPath": "Root/pin/Pin",
+          "path": "Root/pin/Pin/Pin_Head",
+          "protocolEntityId": "entity_294985002498654351",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin/Pin/Pin_Head/Pin_Head",
+          "name": "Pin_Head",
+          "parentPath": "Root/pin/Pin/Pin_Head",
+          "path": "Root/pin/Pin/Pin_Head/Pin_Head",
+          "protocolEntityId": "entity_294985002498654352",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin/Pin/Pin_Needle",
+          "name": "Pin_Needle",
+          "parentPath": "Root/pin/Pin",
+          "path": "Root/pin/Pin/Pin_Needle",
+          "protocolEntityId": "entity_294985002498654353",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin/Pin/Pin_Needle/Pin_Needle",
+          "name": "Pin_Needle",
+          "parentPath": "Root/pin/Pin/Pin_Needle",
+          "path": "Root/pin/Pin/Pin_Needle/Pin_Needle",
+          "protocolEntityId": "entity_294985002498654354",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin/_materials",
+          "name": "_materials",
+          "parentPath": "Root/pin",
+          "path": "Root/pin/_materials",
+          "protocolEntityId": "entity_294985002498654355",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin/_materials/Pin_Head",
+          "name": "Pin_Head",
+          "parentPath": "Root/pin/_materials",
+          "path": "Root/pin/_materials/Pin_Head",
+          "protocolEntityId": "entity_294985002498654356",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/pin/_materials/Pin_Needle",
+          "name": "Pin_Needle",
+          "parentPath": "Root/pin/_materials",
+          "path": "Root/pin/_materials/Pin_Needle",
+          "protocolEntityId": "entity_294985002498654357",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "entityId": "scene:myscene:Root/OceanGlobe",
+          "name": "OceanGlobe",
+          "parentPath": "Root",
+          "path": "Root/OceanGlobe",
+          "protocolEntityId": "entity_294985002498654358",
+          "resources": {},
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        }
+      ],
+      "entityCount": 37,
+      "guid": "58ccc6da-6d5c-40ab-bdb0-17cbfdf22b5f",
+      "hierarchy": [
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "entityId": "scene:myscene:Root/Globe/Globe/Globe",
+                  "name": "Globe",
+                  "path": "Root/Globe/Globe/Globe",
+                  "protocolEntityId": "entity_294985002498654324",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/Globe/Globe",
+              "name": "Globe",
+              "path": "Root/Globe/Globe",
+              "protocolEntityId": "entity_294985002498654323",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "Entity"
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "entityId": "scene:myscene:Root/Globe/_materials/Globe_mat",
+                  "name": "Globe_mat",
+                  "path": "Root/Globe/_materials/Globe_mat",
+                  "protocolEntityId": "entity_294985002498654326",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/Globe/_materials",
+              "name": "_materials",
+              "path": "Root/Globe/_materials",
+              "protocolEntityId": "entity_294985002498654325",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "Entity"
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/Globe/Borders/Globe/Globe",
+                      "name": "Globe",
+                      "path": "Root/Globe/Borders/Globe/Globe",
+                      "protocolEntityId": "entity_294985002498654329",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/Globe/Borders/Globe",
+                  "name": "Globe",
+                  "path": "Root/Globe/Borders/Globe",
+                  "protocolEntityId": "entity_294985002498654328",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                },
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/Globe/Borders/_materials/Globe_mat",
+                      "name": "Globe_mat",
+                      "path": "Root/Globe/Borders/_materials/Globe_mat",
+                      "protocolEntityId": "entity_294985002498654331",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/Globe/Borders/_materials",
+                  "name": "_materials",
+                  "path": "Root/Globe/Borders/_materials",
+                  "protocolEntityId": "entity_294985002498654330",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/Globe/Borders",
+              "name": "Borders",
+              "path": "Root/Globe/Borders",
+              "protocolEntityId": "entity_294985002498654327",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1.0010000467300415,
+                  1.0010000467300415,
+                  1.0010000467300415
+                ]
+              },
+              "type": "Entity"
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/Globe/clouds/Globe/Globe",
+                      "name": "Globe",
+                      "path": "Root/Globe/clouds/Globe/Globe",
+                      "protocolEntityId": "entity_294985002498654334",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/Globe/clouds/Globe",
+                  "name": "Globe",
+                  "path": "Root/Globe/clouds/Globe",
+                  "protocolEntityId": "entity_294985002498654333",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                },
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/Globe/clouds/_materials/Globe_mat",
+                      "name": "Globe_mat",
+                      "path": "Root/Globe/clouds/_materials/Globe_mat",
+                      "protocolEntityId": "entity_294985002498654336",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/Globe/clouds/_materials",
+                  "name": "_materials",
+                  "path": "Root/Globe/clouds/_materials",
+                  "protocolEntityId": "entity_294985002498654335",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/Globe/clouds",
+              "name": "clouds",
+              "path": "Root/Globe/clouds",
+              "protocolEntityId": "entity_294985002498654332",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0.0003452669770922512,
+                  0,
+                  0,
+                  0.9999999403953552
+                ],
+                "scale": [
+                  1.0299999713897705,
+                  1.0299999713897705,
+                  1.0299999713897705
+                ]
+              },
+              "type": "Entity"
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/Globe/CityMarker/Materials/CityMarker_mat",
+                      "name": "CityMarker_mat",
+                      "path": "Root/Globe/CityMarker/Materials/CityMarker_mat",
+                      "protocolEntityId": "entity_294985002498654339",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/Globe/CityMarker/Materials",
+                  "name": "Materials",
+                  "path": "Root/Globe/CityMarker/Materials",
+                  "protocolEntityId": "entity_294985002498654338",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "entityId": "scene:myscene:Root/Globe/CityMarker/CityMarker",
+                  "name": "CityMarker",
+                  "path": "Root/Globe/CityMarker/CityMarker",
+                  "protocolEntityId": "entity_294985002498654340",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/Globe/CityMarker",
+              "name": "CityMarker",
+              "path": "Root/Globe/CityMarker",
+              "protocolEntityId": "entity_294985002498654337",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "Entity"
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/Globe/TapMarker/Materials/TapMarker_mat",
+                      "name": "TapMarker_mat",
+                      "path": "Root/Globe/TapMarker/Materials/TapMarker_mat",
+                      "protocolEntityId": "entity_294985002498654343",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/Globe/TapMarker/Materials",
+                  "name": "Materials",
+                  "path": "Root/Globe/TapMarker/Materials",
+                  "protocolEntityId": "entity_294985002498654342",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "entityId": "scene:myscene:Root/Globe/TapMarker/TapMarker",
+                  "name": "TapMarker",
+                  "path": "Root/Globe/TapMarker/TapMarker",
+                  "protocolEntityId": "entity_294985002498654344",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/Globe/TapMarker",
+              "name": "TapMarker",
+              "path": "Root/Globe/TapMarker",
+              "protocolEntityId": "entity_294985002498654341",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0.7071067094802856,
+                  0,
+                  0,
+                  0.7071068286895752
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "Entity"
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/Globe/GazeMarker/Materials/CityMarker_mat",
+                      "name": "CityMarker_mat",
+                      "path": "Root/Globe/GazeMarker/Materials/CityMarker_mat",
+                      "protocolEntityId": "entity_294985002498654347",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/Globe/GazeMarker/Materials",
+                  "name": "Materials",
+                  "path": "Root/Globe/GazeMarker/Materials",
+                  "protocolEntityId": "entity_294985002498654346",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "entityId": "scene:myscene:Root/Globe/GazeMarker/CityMarker",
+                  "name": "CityMarker",
+                  "path": "Root/Globe/GazeMarker/CityMarker",
+                  "protocolEntityId": "entity_294985002498654348",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/Globe/GazeMarker",
+              "name": "GazeMarker",
+              "path": "Root/Globe/GazeMarker",
+              "protocolEntityId": "entity_294985002498654345",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0.00034526700619608164,
+                  0,
+                  0,
+                  0.9999999403953552
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ]
+              },
+              "type": "Entity"
+            }
+          ],
+          "entityId": "scene:myscene:Root/Globe",
+          "name": "Globe",
+          "path": "Root/Globe",
+          "protocolEntityId": "entity_294985002498654322",
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -0.7071067094802856,
+              0,
+              0,
+              0.7071068286895752
+            ],
+            "scale": [
+              0.699999988079071,
+              0.699999988079071,
+              0.699999988079071
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": false,
+          "children": [
+            {
+              "active": false,
+              "children": [
+                {
+                  "active": false,
+                  "children": [
+                    {
+                      "active": false,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/pin/Pin/Pin_Head/Pin_Head",
+                      "name": "Pin_Head",
+                      "path": "Root/pin/Pin/Pin_Head/Pin_Head",
+                      "protocolEntityId": "entity_294985002498654352",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/pin/Pin/Pin_Head",
+                  "name": "Pin_Head",
+                  "path": "Root/pin/Pin/Pin_Head",
+                  "protocolEntityId": "entity_294985002498654351",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                },
+                {
+                  "active": false,
+                  "children": [
+                    {
+                      "active": false,
+                      "children": [],
+                      "entityId": "scene:myscene:Root/pin/Pin/Pin_Needle/Pin_Needle",
+                      "name": "Pin_Needle",
+                      "path": "Root/pin/Pin/Pin_Needle/Pin_Needle",
+                      "protocolEntityId": "entity_294985002498654354",
+                      "transform": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "type": "Entity"
+                    }
+                  ],
+                  "entityId": "scene:myscene:Root/pin/Pin/Pin_Needle",
+                  "name": "Pin_Needle",
+                  "path": "Root/pin/Pin/Pin_Needle",
+                  "protocolEntityId": "entity_294985002498654353",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/pin/Pin",
+              "name": "Pin",
+              "path": "Root/pin/Pin",
+              "protocolEntityId": "entity_294985002498654350",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "Entity"
+            },
+            {
+              "active": false,
+              "children": [
+                {
+                  "active": false,
+                  "children": [],
+                  "entityId": "scene:myscene:Root/pin/_materials/Pin_Head",
+                  "name": "Pin_Head",
+                  "path": "Root/pin/_materials/Pin_Head",
+                  "protocolEntityId": "entity_294985002498654356",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                },
+                {
+                  "active": false,
+                  "children": [],
+                  "entityId": "scene:myscene:Root/pin/_materials/Pin_Needle",
+                  "name": "Pin_Needle",
+                  "path": "Root/pin/_materials/Pin_Needle",
+                  "protocolEntityId": "entity_294985002498654357",
+                  "transform": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "type": "Entity"
+                }
+              ],
+              "entityId": "scene:myscene:Root/pin/_materials",
+              "name": "_materials",
+              "path": "Root/pin/_materials",
+              "protocolEntityId": "entity_294985002498654355",
+              "transform": {
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "type": "Entity"
+            }
+          ],
+          "entityId": "scene:myscene:Root/pin",
+          "name": "pin",
+          "path": "Root/pin",
+          "protocolEntityId": "entity_294985002498654349",
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "children": [],
+          "entityId": "scene:myscene:Root/OceanGlobe",
+          "name": "OceanGlobe",
+          "path": "Root/OceanGlobe",
+          "protocolEntityId": "entity_294985002498654358",
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        }
+      ],
+      "id": "scene:myscene",
+      "name": "MyScene",
+      "rootCount": 3,
+      "sourcePath": "Sources/Scenes/MyScene.usda",
+      "warnings": [],
+      "runtimeSceneKey": "Scenes/MyScene"
+    }
+  ],
+  "schemaVersion": "0.1",
+  "scope": "bundle_scenes",
+  "source": "pack_editor_bundle",
+  "sourceTool": "export_bundle_scene_manifest",
+  "warnings": [],
+  "runtimeSceneRoot": "Sources"
+}

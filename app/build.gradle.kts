@@ -9,11 +9,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.pico.theelectricfactory.vibelab.capitalquest"
+        applicationId = "com.theelectricfactory.vibelab.capitalquest"
         minSdk = 35
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 1
+        versionName = "1.0"
 
         ndk { abiFilters.add("arm64-v8a") }
     }
@@ -54,7 +54,6 @@ dependencies {
     implementation(libs.design)
     // HMD tracking: the game turns to face the player as they move it by its bar.
     implementation(libs.tracking)
-    implementation(project(":editor-asset"))
 }
 
 // Load-bearing: SpatialUI ships its own fork of compose.ui / compose.foundation under
